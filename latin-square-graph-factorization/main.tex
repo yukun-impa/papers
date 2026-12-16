@@ -1,0 +1,478 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\mbox{arXiv:#1}}}
+\author{Yukun Zhao}
+\address{Independent researcher}
+\email{zhaoyukun1999@gmail.com}
+\date{December 16, 2026}
+\hypersetup{pdfauthor={Yukun Zhao}}
+\newcommand{\Ga}{\Gamma}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\cyc}[1]{C_{#1}}
+\title[Matrix products of Latin square graphs]{Exact matrix product factorizations\\ of Latin square graphs}
+\hypersetup{pdftitle={Exact matrix product factorizations of Latin square graphs}}
+\begin{document}
+\begin{abstract}
+Let \(L\) be a Latin square of order \(m\ge2\). The adjacency matrix
+of its Latin square graph is the product of two simple-graph adjacency
+matrices on the same vertices if and only if \(L\) admits an autotopism
+whose three components are fixed-point-free involutions. For an abelian
+addition table this is equivalent to the group having two distinct
+elements of order two. For every multiple of four \(m\ge4\), we obtain
+two strongly regular graphs on \(m^2\) vertices with identical parameters
+and opposite answers to the factorization question. The key step is a
+count on one line of the square that excludes two factors of degree
+greater than one at large orders. The classification, including a finite
+check at order four, is formalized in Lean.
+\end{abstract}
+\maketitle
+
+\section{The classification}
+
+An \emph{exact matrix product factorization} of a simple graph \(G\)
+is an equality \(A_G=A_H A_K\) for simple graphs \(H,K\) on the same
+vertex set, with ordinary integer matrix multiplication. Thus for
+each ordered pair \(x,z\) there must be exactly one intermediate
+vertex \(t\) with \(x\sim_H t\sim_K z\) if \(x\sim_G z\), and none
+otherwise, including when \(x=z\). We say that \(G\) \emph{factors}
+if such \(H,K\) exist.
+
+A Latin square \(L\) has \(m\) rows, columns and symbols, with every
+symbol occurring once in each row and column. Write a cell as the
+triple \((r,c,L(r,c))\). The graph \(\Ga(L)\) joins distinct cells
+agreeing in one coordinate. A line is the set of cells with a specified
+value in one coordinate. An \emph{autotopism} is a triple of
+permutations of the rows, columns and symbols satisfying
+\begin{equation}\label{eq:auto}
+ L(f(r),g(c))=e(L(r,c))\qquad\text{for all }r,c.
+\end{equation}
+
+\begin{theorem}\label{th:main}
+For every Latin square \(L\) of order \(m\ge2\), the following
+conditions are equivalent.
+\begin{enumerate}
+\item The graph \(\Ga(L)\) factors.
+\item It has a factorization with one factor a perfect matching.
+\item It admits the symmetry \eqref{eq:auto} with \(f,g,e\) all
+fixed-point-free involutions.
+\end{enumerate}
+\end{theorem}
+
+The equivalence concerns existence. In particular, the factors in
+the first condition can be arbitrary simple graphs. The order
+restriction is needed since the one-by-one zero matrix is its own
+square. We will also prove the following consequence.
+
+\begin{corollary}\label{cor:pair}
+For every integer \(m\ge4\) divisible by four, the addition tables of
+\(\cyc m\) and \(\cyc 2\times C_{m/2}\) give strongly regular graphs
+with parameters
+\[
+ (m^2,3(m-1),m,6).
+\]
+The graph for the second table factors and the graph for the first
+does not. Here \(C_s\) denotes the cyclic group of order \(s\).
+\end{corollary}
+
+Maghsoudi, Miraftab and Suda~\cite[Section 4]{MMS} asked about
+factorization of strongly regular graphs. Bose et al.~\cite[Open
+Problem 4]{Bose} ask for a classification and whether the four
+parameters suffice. Corollary~\ref{cor:pair} gives a negative answer
+to the parameter question even above any fixed size threshold.
+A concurrent preprint~\cite{Diderot} gives a negative answer using
+a pair with parameters \((36,14,4,6)\). Theorem~\ref{th:main}
+classifies the Latin square family. The classification for general
+strongly regular graphs remains open.
+
+The matching criterion in \cite[Theorem 3.4]{AEM} and recovery of
+lines from the graph for \(m>4\) in \cite[Propositions 2.4 and
+2.6]{BCPS} give the essential ingredients for the case of a
+matching factor. We include the short argument. The main task is
+to show why allowing two factors of higher degree gives no
+additional factorable Latin square graphs. Sections~\ref{sec:line}
+and~\ref{sec:small} treat that question.
+
+\section{Geometry and matching factors}\label{sec:geometry}
+
+Write \(\NN(x)\) for the neighbours of \(x\) in \(\Ga(L)\).
+Two different lines of one class are disjoint, and two lines of
+different classes meet once. A cell off a line has exactly two
+neighbours on it, one for each other class. The graph is connected
+and has degree \(3(m-1)\). Two cells on a line have \(m-2\)
+common neighbours there and two off it, by intersecting the other
+two lines through each cell in opposite classes. For two nonadjacent
+cells the three lines through the first meet the lines of different
+classes through the second in six distinct common neighbours.
+This proves the parameter assertion in Corollary~\ref{cor:pair}.
+
+\begin{lemma}\label{lem:match}
+Condition (3) of Theorem~\ref{th:main} implies (2) at every order.
+For \(m\ge5\), condition (2) implies (3).
+\end{lemma}
+\begin{proof}
+Put \(A=A_{\Ga(L)}\). As in \cite{AEM}, a perfect matching with
+permutation matrix \(P\) is a factor precisely when its involution
+is an automorphism sending each vertex to a nonadjacent vertex.
+Indeed \(A=PC\) implies \(PC=CP\) by transposition, so
+\(PAP=A\) and \(PA=C\) has zero diagonal. Conversely, under the
+automorphism condition \(PA\) is symmetric with zero diagonal and
+\(A=P(PA)\). The permutations in (3) induce such an involution on
+cells, since they change all three coordinates.
+
+For the converse, a clique containing two cells of a line and a cell
+off it contains at most two cells on the line. The first two cells
+have just two common neighbours off the line. Thus every clique of
+size at least five lies on a line, and the automorphism sends lines
+to lines. A line and its image are disjoint, since a cell in their
+intersection would lie there on the image line with its partner.
+Consequently the image belongs to the same class and is a different
+line. The induced permutations are the three required involutions.
+\end{proof}
+
+\begin{lemma}\label{lem:parity}
+Condition (3) requires \(4\mid m\).
+\end{lemma}
+\begin{proof}
+This is the transposition case of the cycle restrictions in
+\cite[Section 5]{SVW}. Put \(m=2s\) and mark the two members of
+each transposition 0 and 1, independently in the three classes.
+Let \(n_{ijk}\) count cells with the indicated marks. Complementing
+all three marks preserves the counts. By counting pairs of coordinates,
+\[
+ n_{000}+n_{010}=n_{010}+n_{011}=n_{000}+n_{100}=s^2.
+\]
+Thus \(n_{000}=n_{011}=n_{100}\), so \(s^2\) is even.
+\end{proof}
+
+\section{When both degrees exceed one}\label{sec:line}
+
+Write \(A=BC\) for a factorization, with \(B=A_H\), \(C=A_K\).
+Transposition gives \(BC=CB\), so both factors commute with \(A\).
+They are regular by \cite[Theorem 9]{AFHMW}. Indeed, \(B\mathbf1\)
+and \(C\mathbf1\) are eigenvectors of \(A\) for its degree, and
+on a connected regular graph such vectors are constant by averaging
+at a maximum. Write \(a\le b\) for their degrees, interchanging
+the factors if necessary. We have
+\begin{equation}\label{eq:degrees}
+ ab=3(m-1).
+\end{equation}
+For each middle vertex \(t\) put \(U_t=N_H(t)\), \(W_t=N_K(t)\).
+The two sets are disjoint for each \(t\) since \(A_{tt}=0\). Each \(U_t\times W_t\)
+is a rectangle of ones in \(A\). These rectangles partition the
+ordered adjacent pairs. In particular,
+\begin{equation}\label{eq:partition}
+ \NN(x)=\coprod_{t\in U_x} W_t.
+\end{equation}
+
+\begin{lemma}[Counting on a line]\label{lem:count}
+It is impossible that for every \(t\), the union \(U_t\cup W_t\)
+is contained in a line.
+\end{lemma}
+\begin{proof}
+Such a line would be unique, since any two distinct cells lie on at
+most one common line. Fix a row \(R\), and let \(n\) be the number
+of rectangles assigned to it. The middle vertex need not lie in \(R\).
+For \(x\in R\), let \(p_x\) and \(q_x\) count those rectangles with
+\(x\in U_t\) and \(x\in W_t\), respectively. Counting ordered pairs
+in the row starting or ending at \(x\) gives
+\[
+ b p_x=m-1=a q_x.
+\]
+Hence \(p_x=p,\ q_x=q\) are constant and \(a=3p,\ b=3q\).
+Counting memberships in the first sides gives \(mp=an\), so \(m=3n\).
+But \(m-1=bp=3pq\), a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:large}
+For \(m\ge7\) every factorization has a perfect matching factor.
+\end{proposition}
+\begin{proof}
+Suppose \(a\ge2\). First let \(b\ge7\). Any two cells of \(U_t\)
+have at least \(b\) common neighbours. They are adjacent, since
+a nonadjacent pair has just six. At most two cells of \(W_t\)
+lie outside the line of this pair. Also \(b\le m\), the common
+neighbour count of an adjacent pair. Hence \(a\ge3\) by
+\eqref{eq:degrees}. At least \(b-2\ge5\) cells of \(W_t\) lie on
+the line, forcing all of \(U_t\) onto it. In turn \(a\ge3\)
+forces all of \(W_t\) onto it. This contradicts Lemma~\ref{lem:count}.
+
+Suppose \(b\le6\). For even \(m\), the product in \eqref{eq:degrees}
+is odd, so both degrees would be at most five and odd. Among the
+products \(9,15,25\) none is a multiple of three at least 21.
+For odd \(m\), both degrees are even by the handshaking lemma.
+As \(ab\ge18\), we must have \(b=6\) and \(a\ge4\).
+Fix a member of \(W_t\). The three lines through it cover \(U_t\),
+so two members of \(U_t\) share a line. At least four members of
+\(W_t\) lie on that line. As before both sides are forced onto
+the line, again contradicting Lemma~\ref{lem:count}.
+\end{proof}
+
+Lemmas~\ref{lem:match} and \ref{lem:parity} now give the
+classification at orders at least seven and exclude matching factors
+at orders five and six.
+
+\section{The small orders}\label{sec:small}
+
+\subsection{Order six}
+It remains to exclude \((a,b)=(3,5)\). Fix \(x\).
+By \eqref{eq:partition}, three sets \(W_t\) of size five partition
+the 15 neighbours of \(x\), each associated with a triple
+\(U_t=\{x,y,z\}\).
+
+Each triple is independent in the target graph. If two members shared
+a line, at least three cells of \(W_t\) would be on it, forcing the
+third member onto it and then all of \(W_t\). This would place eight
+distinct cells on a line of six. Thus the three members have distinct
+labels in each coordinate. A cell of \(W_t\) has to meet each of the
+three, so it takes its row, column and symbol from three different
+members. There are six permutations of these choices, each giving
+at most one cell. Exactly one permutation is missing.
+
+Two out of the six permutations take the row from \(x\), two take
+its column, and two take its symbol. The missing permutation leaves
+one of the three lines through \(x\) with just one member of \(W_t\).
+Call this the short line of the group. Since each line contains five
+neighbours of \(x\), it is short in exactly one group.
+
+Name the coordinates of \(x\) by \(000\). The following table lists
+the other two members of each triple, the missing permutation and
+the five present cells. The letters label rows, columns and symbols
+independently. In particular, an occurrence of \(D\) in two different
+coordinates does not identify those coordinates.
+\[
+\begin{array}{llll}
+\toprule
+\text{Short line}&\text{Partners}&\text{Missing}&\text{Present}\\
+\midrule
+\text{Row}& ADB,\ CED&0DD&0EB,\ A0D,\ CD0,\ C0B,\ AE0\\
+\text{Column}& BAD,\ DCE&D0D&0CD,\ B0E,\ DA0,\ 0AE,\ BC0\\
+\text{Symbol}& DBA,\ EDC&DD0&0DA,\ D0C,\ EB0,\ 0BC,\ E0A\\
+\bottomrule
+\end{array}
+\]
+
+To justify the table, first use separate formal labels for each of
+the six partners in each coordinate. Number the partners \(1,\ldots,6\)
+in the displayed order. Within each pair, exchange the partners if
+needed so the missing triples take their coordinates from
+\((x,1,2),(4,x,3),(5,6,x)\), respectively. These choices fix the
+five remaining permutations in each group. The five cells on column
+zero have row labels from partners \(1,2,3,5,6\), and the five on
+symbol zero use \(1,2,3,4,6\). Each list must use all five nonzero
+row labels exactly once. Therefore partners 4 and 5 have equal row
+labels, with all others distinct. The same comparison for columns
+gives the two lists \(2,3,4,5,6\) and \(1,2,3,4,5\), identifying
+1 with 6. For symbols the lists are \(1,3,4,5,6\) and \(1,2,4,5,6\),
+identifying 2 with 3. Name the repeated label \(D\) in each coordinate
+and the other four as displayed.
+
+Now row \(D\) already contains \(DA0,DBA,D0C,DCE\), using
+symbols \(0,A,C,E\) outside column \(E\). Column \(E\) already
+contains \(0EB,CED\), using \(B,D\) outside row \(D\).
+The cell in row \(D\), column \(E\) has no available symbol.
+
+\subsection{Order five}
+Both degrees must be even on 25 vertices, so \((a,b)=(2,6)\).
+Let \(U_x=\{i,j\}\), \(U_i=\{x,y\}\) and \(U_j=\{x,z\}\).
+The six members of \(W_i\) are common neighbours of \(x,y\).
+Adjacent cells have only five common neighbours, so \(x,y\)
+are nonadjacent and \(W_i=\NN(x)\cap\NN(y)\).
+Likewise \(W_j=\NN(x)\cap\NN(z)\) with \(x,z\) nonadjacent.
+These two sets partition \(\NN(x)\). Thus \(y\ne z\) and
+\(x,y,z\) have no common neighbour.
+
+If \(y,z\) were on a common line, intersecting it with a line through
+\(x\) of another class would give such a common neighbour. Hence
+\(D=\NN(y)\cap\NN(z)\) has size six. Write \(U_y=\{i,t\}\) and
+\(U_z=\{j,t'\}\). Since \(D\) is disjoint from \(\NN(x)\), the
+partitions at \(y,z\) show that \(D=W_t=W_{t'}\).
+Equal rows in \(C\) give equal rows in \(A=CB\), which distinct
+vertices cannot have since \(12>6\). Thus \(t=t'\) and
+\(U_t=\{y,z\}\).
+
+The set of vertices reachable in exactly two \(H\)-steps from
+each of \(x,y,z\) is consequently the same triple \(\{x,y,z\}\).
+As \(x\) was arbitrary, these triples partition 25 vertices, which
+is impossible.
+
+\subsection{Order four}\label{sec:four}
+Permute rows, columns and symbols independently to make the first
+row and column read \(0,1,2,3\). Such changes preserve the graph up
+to relabelling and conjugate the components of an autotopism.
+Filling the remaining rows by permutations with no repeated entries
+in a column gives the following four possibilities.
+\[
+\begin{array}{c|ccc}
+ &\multicolumn{3}{c}{\text{Rows after }0123}\\
+\midrule
+1&1032&2301&3210\\
+2&1032&2310&3201\\
+3&1230&2301&3012\\
+4&1302&2031&3210
+\end{array}
+\]
+To enumerate them, retain the permutations starting with 1 that
+avoid the first row in each column. For each one, try the permutations
+starting with 2 that avoid both earlier entries in each column.
+The last row is then forced. The first square is the Klein group
+table, with the required permutations given by translation by
+\(1,2,3\) in binary exclusive-or notation. The other three are the
+cyclic table up to simultaneous relabelling. Starting with row 3
+of the display, the transpositions of labels \(1,2\) and \(2,3\)
+give the other two cyclic representatives.
+
+We give the finite check excluding factorizations of the cyclic
+table. Label its cells \(4r+c\) for \(0\le r,c<4\).
+For \((a,b)=(1,9)\) and \((3,3)\), form the list
+\[
+ \mathcal D_{a,b}=\left\{(S,T)\ \middle|\
+ |S|=a,\ |T|=b,\ T\subseteq\bigcap_{s\in S}\NN(s)\right\}.
+\]
+At index \(i\) discard pairs with \(i\in S\cup T\). Every actual
+pair of neighbourhoods \((U_i,W_i)\) remains by the rectangle
+property. For a pair \((S,T)\) at \(i\) and \((P,Q)\) at \(j\),
+test compatibility by the four conditions
+\[
+\begin{aligned}
+ j\in S&\iff i\in P,\qquad j\in T\iff i\in Q,\\
+ |S\cap Q|&=|T\cap P|=A_{ij},\\
+ |S\cap\NN(j)|&=|P\cap\NN(i)|,\\
+ |T\cap\NN(j)|&=|Q\cap\NN(i)|.
+\end{aligned}
+\]
+These follow from symmetry of the factors, the two product orders,
+and symmetry of \(BA,CA\), respectively.
+
+For each surviving pair at zero, let \(D_j\) be the pairs left at
+\(j\ne0\) compatible with it. Reject the pair at zero if some
+\(D_j\) is empty. Otherwise reject it if some \(D_j,D_k\) with
+\(j\ne k\) have no compatible pair between them. The counts are
+\[
+\begin{array}{crrrr}
+\toprule
+(a,b)&|\mathcal D_{a,b}|&\text{At zero}&
+ \text{One further index}&\text{Two further indices}\\
+\midrule
+(1,9)&16&6&6&0\\
+(3,3)&512&320&236&84\\
+\bottomrule
+\end{array}
+\]
+The last two columns exhaust the third. A genuine product would
+supply compatible pairs at every index, proving the exclusion.
+The supplementary script generates the domains and a choice of
+rejecting indices. Lean checks the domain equalities and each
+rejection by kernel evaluation, so correctness does not require
+trusting the generator.
+
+\subsection{Orders two and three}
+At order two the degrees are 1 and 3. The two neighbourhoods at
+a vertex must be disjoint and omit that vertex, yet only three
+other cells are available. At order three the degrees must be even
+on nine vertices and their product would be six. Hence neither
+graph factors. This completes the proof of Theorem~\ref{th:main}.
+
+\section{Abelian addition tables}
+
+\begin{theorem}\label{th:abelian}
+Let \(G\) be a nontrivial finite abelian group. The graph of its
+addition table factors exactly when \(G\) has two distinct elements
+of order two.
+\end{theorem}
+\begin{proof}
+For distinct nonzero \(u,v\) killed by doubling, translations by
+\(u,v,u+v\) satisfy Theorem~\ref{th:main}(3). This construction
+also follows from the Cayley graph criterion of \cite[Corollary
+2.13]{HM}.
+
+Conversely, take \(f,g,e\) as in \eqref{eq:auto} for the addition
+table. We use the affine description of autotopisms
+\cite[Proposition 2.1]{Clavier}. Indeed, putting \(a=f(0)\),
+\(b=g(0)\) and \(\phi(x)=e(x)-a-b\), substitution of zero in
+each argument gives
+\[
+ f(x)=\phi(x)+a,\qquad g(x)=\phi(x)+b,\qquad e(x)=\phi(x)+a+b.
+\]
+Equation~\eqref{eq:auto} now gives additivity of the bijection
+\(\phi\). Since \(f^2=g^2=1\) as permutations, evaluating at zero
+shows \(a,b\in H=\ker(1+\phi)\). For \(x\in H\),
+\(\phi(x)+t=x\) exactly when \(t=2x\).
+Thus none of \(a,b,a+b\) belongs to \(2H\).
+The four elements \(0,a,b,a+b\) give different cosets modulo
+\(2H\), since \(H/2H\) has exponent at most two. By counting the
+fibres of doubling,
+\[
+ |G[2]|\ge |H[2]|=[H:2H]\ge4,
+ \qquad G[2]=\{x\in G:2x=0\}.
+\]
+This supplies the required elements.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:pair}]
+The cyclic group \(C_m\) has a unique element of order two, whereas
+\((1,0)\) and \((0,m/4)\) are distinct elements of order two in
+\(C_2\times C_{m/2}\). Apply Theorem~\ref{th:abelian} and the
+parameter count of Section~\ref{sec:geometry}. For example \(m=8\)
+gives two graphs with parameters \((64,21,8,6)\).
+\end{proof}
+
+\section{Formal verification}
+
+The accompanying Lean 4 sources use finite Boolean relations with
+the unique-intermediate-vertex definition of the product. They
+include the classification for \(m\ge2\), the abelian equivalence,
+and an explicit pair for every multiple of four \(m\ge8\).
+The case \(m=4\) of the corollary also follows from the abelian
+equivalence. At order four the finite check uses bit masks on
+16 cells. Both the translation to masks and the enumeration are
+verified in Lean. The \href{https://github.com/yukun-impa/papers/tree/main/latin-square-graph-factorization/anc}{supplementary files on GitHub}
+include \texttt{anc/Main.lean}, which lists the main
+declarations and reports their axiom dependencies.
+
+\section*{Disclosure}
+AI systems developed the proofs and their Lean formalizations and
+assisted with computation, verification and preparation of this preprint.
+The supplementary files allow independent verification of the results.
+
+\begin{thebibliography}{10}
+\bibitem{AEM}
+S.~Akbari, M.~P.~Elahimanesh and B.~Miraftab,
+\emph{On prime matrix product factorizations}, \arxiv{2512.24864}.
+\bibitem{AFHMW}
+S.~Akbari, Y.-Z.~Fan, F.-T.~Hu, B.~Miraftab and Y.~Wang,
+\emph{Spectral methods for matrix product factorization}, \arxiv{2407.04150}.
+\bibitem{Diderot}
+Anonymous,
+\emph{Exact matrix product factorizability is not determined by strongly
+regular graph parameters},
+\href{https://projectdiderot.com/papers/61ddd90c-3538-4d69-a32b-85f076e47826}{Project Diderot, OA:61ddd90c}, 16 December 2026.
+\bibitem{BCPS}
+R.~A.~Bailey, P.~J.~Cameron, C.~E.~Praeger and C.~Schneider,
+\emph{The geometry of diagonal groups}, \arxiv{2007.10726}.
+\bibitem{Bose}
+P.~Bose, A.~Maheshwari, B.~Miraftab and F.~Mohammadi Mohammadi,
+\emph{Matrix product factorizations: complexity and randomness},
+\arxiv{2612.22408}.
+\bibitem{Clavier}
+L.~Clavier, \emph{About the autotopisms of abelian groups},
+\arxiv{1201.5655}.
+\bibitem{HM}
+A.~W.~Herman and B.~Miraftab, \emph{On matrix product factorization
+of Cayley graphs}, \arxiv{2512.17110}.
+\bibitem{MMS}
+F.~Maghsoudi, B.~Miraftab and S.~Suda, \emph{On matrix product
+factorization of graphs}, \arxiv{2312.08615}.
+\bibitem{SVW}
+D.~S.~Stones, P.~Vojt\v{e}chovsk\'y and I.~M.~Wanless,
+\emph{Cycle structure of autotopisms of quasigroups and Latin squares},
+\arxiv{1509.05655}.
+\end{thebibliography}
+\end{document}

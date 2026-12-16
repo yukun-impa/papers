@@ -1,0 +1,360 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\mbox{arXiv:#1}}}
+\author{Yukun Zhao}
+\address{Independent researcher}
+\email{zhaoyukun1999@gmail.com}
+\date{December 16, 2026}
+\hypersetup{pdfauthor={Yukun Zhao}}
+\newcommand{\RC}{R_{\mathrm{cyc}}}
+\newcommand{\NM}{\mathrm{NM}}
+\newcommand{\MP}{\mathrm{MP}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\title[Cyclic Ramsey numbers of nested matchings and paths]{Cyclic Ramsey numbers of nested matchings\\ and monotone paths}
+\hypersetup{pdftitle={Cyclic Ramsey numbers of nested matchings and monotone paths}}
+\begin{document}
+\begin{abstract}
+For \(k\ge3\) and \(b\ge5\), we determine the least number of cyclically
+ordered vertices that forces a red nested matching of \(k\) edges or a
+blue monotone path on \(b\) vertices. It is \(k(b-1)+1\) for odd \(k\)
+and \((k-1)(b-1)+2\) for even \(k\). This proves Conjecture 4.32 of
+Ba\v{s}i\'c, Damnjanovi\'c, Stevanovi\'c and Sto\v{s}i\'c in this range.
+Two cuts in a word of path lengths give the odd case. For even \(k\),
+deleting any one vertex forces half of the desired matching into two
+consecutive blocks. Moving the deletion around the circle forces two
+such matchings on disjoint arcs. The bounds are formalized in Lean.
+\end{abstract}
+\maketitle
+
+\section{The threshold}
+
+Place \(N\) vertices clockwise around a circle and colour every pair
+red or blue. A \emph{red \(k\)-nest} consists of \(2k\) distinct
+vertices in clockwise order
+\[
+ x_1,\ldots,x_k,y_k,\ldots,y_1
+\]
+with all \(x_i y_i\) red. A \emph{blue monotone path} on \(b\)
+vertices consists of distinct vertices \(v_1,\ldots,v_b\) in clockwise
+order with \(v_iv_{i+1}\) blue for \(1\le i<b\). Either list can start
+anywhere and skip vertices. There is no closing-edge condition.
+Write \(\RC(\NM_{2k},\MP_b)\) for the least \(N\) forcing one of
+these two configurations.
+
+\begin{theorem}\label{th:main}
+For all \(k\ge3\) and \(b\ge5\),
+\[
+ \RC(\NM_{2k},\MP_b)=
+ \begin{cases}
+ k(b-1)+1 & \text{if \(k\) is odd},\\
+ (k-1)(b-1)+2 & \text{if \(k\) is even}.
+ \end{cases}
+\]
+\end{theorem}
+
+Ba\v{s}i\'c et al.~\cite[Conjecture 4.32 and Table 20]{BDSS}
+proposed this formula with \(a=2k\) and computed several small
+values. Kucheriya, Petr and Yan~\cite[Proposition 3.9]{KPY} proved
+the lower bounds. Their Theorem 3.3 covers the three-vertex path,
+which is a star up to cyclic shift. Gadagkar~\cite{G} gives the
+case \(k=2\), and \(k=1\) is immediate. Our contribution is the
+matching upper bounds of Theorem~\ref{th:main}. The case \(b=4\)
+remains outside the general argument.
+
+Here is the reason to expect a parity distinction. A linear nest of
+\(p\) pairs and one of \(q\) pairs in disjoint intervals can be
+joined on the circle to give a nest of \(p+q\) pairs. For even \(k\)
+we can therefore look for two copies of exactly the same size.
+For odd \(k\) we instead balance the contributions at two different
+cuts, using four path lengths at a time.
+
+\section{Constructions and two elementary observations}
+
+We give the lower constructions of \cite{KPY} to fix indexing.
+Number the vertices \(0,\ldots,n-1\) clockwise and let \(L=b-1\).
+Distances are measured in steps between consecutive vertices.
+
+For odd \(k\), take \(n=kL\) and colour a pair red precisely when
+its shorter circular distance is less than \(k\). The middle pair
+of a \(k\)-nest has at least \(k\) steps on each side. A blue path
+with \(L\) edges has clockwise span at least \(kL=n\), whereas its
+vertices must fit within \(n-1\) steps.
+
+For even \(k=2h\), put \(d=k-1\) and \(n=dL+1\). Colour red all
+pairs of distance less than \(d\) and also the exceptional pairs
+\[
+ \{i,i+d\},\qquad 0\le i\le d.
+\]
+All other pairs are blue. In a red \(k\)-nest the pairs at indices
+\(h,h+1\) would both be exceptional, since both arcs between their
+endpoints have at least \(d\) steps. Two exceptional pairs either
+meet or cross, which is impossible in a nest. A blue path with \(L\)
+edges would have to advance exactly \(d\) steps at every edge.
+None of its \(L\) starting vertices could be in \([0,d]\).
+A wrap between successive starts would land below \(d\), so the
+starts increase in ordinary order. The last is then at least
+\(d+1+(L-1)d=n\), a contradiction.
+
+\medskip
+We use two observations in both upper bounds. A \emph{linear nest}
+in an arc has its vertices in the prescribed order starting from
+the beginning of that arc. In lifted coordinates, \([s,s+t)\)
+denotes the \(t\) consecutive integers from \(s\) through \(s+t-1\),
+read modulo the size of the circle.
+
+\begin{lemma}[Joining]\label{lem:joining}
+Linear red nests of sizes \(p,q\) on disjoint arcs give a cyclic
+red nest of size \(p+q\).
+\end{lemma}
+\begin{proof}
+Write the first nest as \(x_1,\ldots,x_p,y_p,\ldots,y_1\).
+Start the cyclic list at \(y_p\), read through \(y_1\), then read
+the second nest in full and finish with \(x_1,\ldots,x_p\).
+Pairing from the two ends inward gives exactly the original edges.
+The assertion also holds if either nest is empty.
+\end{proof}
+
+\begin{lemma}[Path lengths]\label{lem:labels}
+If there is no blue monotone path on \(b\) vertices, any linear
+reading of distinct vertices in clockwise order admits labels
+\(w_i\in\{1,\ldots,L\}\) such that
+\(i<j,\ w_i\ge w_j\) implies that \(ij\) is red.
+\end{lemma}
+\begin{proof}
+Label each position by the maximum number of vertices in a blue
+increasing path ending there. A blue edge extends any such path to
+its later endpoint and so strictly increases the label.
+\end{proof}
+
+\section{Four labels and two cuts}
+
+Fix a colouring avoiding both targets. Cut the circle once and
+apply Lemma~\ref{lem:labels} to the whole list.
+
+\begin{lemma}\label{lem:four}
+Any four distinct label values occur at most \(4k\) times in total.
+\end{lemma}
+\begin{proof}
+Keep only these four values, renumbered \(1,2,3,4\) in increasing
+order. Split the resulting word into consecutive parts \(X,Y,Z\),
+possibly empty. A subscript denotes the set of letters being counted.
+Put
+\[
+ a=X_1,\quad x=X_{234},\quad y=Y_{12},\quad
+ u=Y_{34},\quad v=Z_{123},\quad z=Z_4.
+\]
+Choose the two cuts so that
+\begin{equation}\label{eq:cuts}
+ 0\le x-y\le1,\qquad 0\le u-v\le1.
+\end{equation}
+To see that this is possible, start with \(X,Y\) empty. Advance
+the second cut, moving one letter from \(Z\) to \(Y\) at a time,
+until \(u-v\ge0\). Each step raises \(u-v\) by at most two and
+at the end of the word \(v=0\). Thus \(u-v\le1\) at the stop.
+
+If \(y\le x\), finish. Otherwise move one letter from \(Y\) to
+\(X\), then restore \(u-v\ge0\) by advancing the second cut if
+necessary. The first move is possible since \(y>x\). It decreases
+\(y-x\) by at most two and cannot increase \(u-v\). The restoration
+cannot decrease \(y-x\). Repeat until \(y\le x\). The first cut
+advances strictly on each repetition, so this terminates. At the
+first stop \(y-x\ge-1\), proving \eqref{eq:cuts}.
+
+Within \(X\) the letters 1 give a red nest of size \(\floor{a/2}\).
+Choose \(v\) positions of \(Y\) labelled 3 or 4, possible since
+\(u\ge v\). Pair them in reverse order with all \(v\) positions of
+\(Z\) labelled 1, 2 or 3. Each pair is a weak inversion, hence red. The two nests join
+by Lemma~\ref{lem:joining}. With the other cut, pair \(y\) positions
+labelled 2, 3 or 4 in \(X\) with the positions labelled 1 or 2 in
+\(Y\), and use the letters 4 in \(Z\). Consequently
+\[
+ A=\floor{a/2}+v\le k-1,\qquad
+ B=y+\floor{z/2}\le k-1.
+\]
+These are separate applications of the joining lemma. The number of
+retained letters is
+\[
+ a+x+y+u+v+z
+ =2(A+B)+(a\bmod 2)+(z\bmod 2)+(x-y)+(u-v)
+ \le 4k.
+\]
+\end{proof}
+
+Each position occurs in \(\binom{L-1}{3}\) of the \(\binom L4\)
+counts, even if some labels are absent. Thus
+\[
+ N\binom{L-1}{3}\le4k\binom L4,\qquad N\le kL.
+\]
+Here \(L\ge4\) is essential. This proves the required upper bound
+for odd \(k\) and gives a preliminary bound for even \(k\).
+
+\section{Even matchings and moving cuts}
+
+Let \(k=2h\ge4\), \(d=2h-1\), \(m=h+d\), and \(N=d(b-1)+2\).
+Suppose an avoiding colouring exists on \(N\) vertices. Call an arc
+\emph{good} if it contains a linear red \(h\)-nest in its indicated
+order. By Lemma~\ref{lem:joining} any two good arcs intersect on the
+circle. Write \(U(x)\) and \(W(x)\) for the assertions that the arcs
+starting at \(x\) of lengths \(m\) and \(2d\), respectively, are good.
+Both assertions are periodic in \(x\) with period \(N\).
+
+\begin{lemma}[Adjacent blocks]\label{lem:blocks}
+For any integer \(p\), split \([p,p+N-1)\) into \(b\) blocks of
+lengths
+\[
+ h,\quad\underbrace{d,\ldots,d}_{b-2},\quad h.
+\]
+At least one union of two consecutive blocks is good.
+\end{lemma}
+
+\begin{proof}
+The lengths sum to \(d(b-1)+1\). Apply Lemma~\ref{lem:labels}
+to this reading, which omits the vertex \(p-1\). Take the minimum
+label of the first block, the median of each full block and the
+maximum of the last block. These \(b\) numbers in \([1,b-1]\)
+cannot be strictly increasing. For an adjacent pair of statistics
+\(u\ge v\), the earlier block has \(h\) entries at least \(u\)
+and the later block has \(h\) entries at most \(v\).
+Pairing these positions in reverse order gives the required nest.
+\end{proof}
+
+A \emph{choice at \(p\)} is any good union supplied by
+Lemma~\ref{lem:blocks}. The path labels may change completely as
+\(p\) changes. Goodness depends only on the actual red edges.
+
+\begin{lemma}[Change of sides]\label{lem:switch}
+Fix a good arc \([s,s+t)\) with \(t\le2d\). For some consecutive
+cuts \(p,p+1\) there are choices \([x,x+\ell)\) and \([y,y+r)\)
+in their respective lifted readings with
+\[
+ x<s+t\le y<x+\ell,\qquad y+r>s+N.
+\]
+In particular \(N-t<y+r-x\le3d+1\).
+\end{lemma}
+
+\begin{proof}
+At cut \(s+1\), every choice ends at or before \(s+N\), so it
+must start before \(s+t\) to meet the fixed arc. At cut \(s+t\)
+none can start that early. Take the first transition from a cut
+admitting such an early choice to one admitting none. Use an early
+choice at the former cut and any choice at the latter. The latter
+can meet the fixed arc only by reaching its next copy, so
+\(y+r>s+N\). If \(y\ge x+\ell\), then the choices are disjoint
+even modulo \(N\), since \(y+r\le p+N\le x+N\).
+
+If the first choice uses blocks \(i,i+1\), the next cannot start
+at block \(i+2\) or later, since the whole partition moves one
+position to the right. The span is therefore at most the sum of
+three consecutive block lengths plus one, at most \(3d+1\).
+The lower bound follows from \(x<s+t\) and \(y+r>s+N\).
+\end{proof}
+
+For \(b\ge6\), take any choice as the fixed arc. Then
+\(N-t\ge5d+2-2d=3d+2\), contradicting Lemma~\ref{lem:switch}.
+This proves the even upper bound for all \(b\ge6\).
+
+\subsection*{The five-vertex path}
+Now \(N=4d+2\). The four candidate arcs at cut \(p\) give the
+disjunction
+\begin{equation}\label{eq:grid}
+ U(p),\qquad W(p+h),\qquad W(p+h+d),\qquad U(p+h+2d).
+\end{equation}
+We first constrain the shorter arcs.
+
+\begin{lemma}\label{lem:gap}
+There is a good short arc \(U(s)\). Moreover \(U(s)\) and \(U(t)\)
+cannot both hold if \(d\le t-s<m\).
+\end{lemma}
+\begin{proof}
+If no short arc is good, choose some \(W(x)\). Using \eqref{eq:grid}
+at \(x+d-h\) gives \(W(x+d)\) or \(W(x+2d)\). The second arc
+misses \(W(x)\), forcing the first. At \(x+2d-h\) the options are
+\(W(x+2d)\) and \(W(x+3d)\). These miss \(W(x)\) and \(W(x+d)\),
+respectively, a contradiction.
+
+Suppose next that \(U(s),U(t)\) hold with \(d\le t-s<m\).
+At \(p=t+1\) the arc for \(W(p+h)\) starts after \(s+m\)
+and ends at or before \(s+2h+3d=s+N-1\), missing \(U(s)\).
+The arcs for \(W(p+h+d)\) and \(U(p+h+2d)\) both lie within
+\([t+m,t+N)\), missing \(U(t)\). Thus \(U(t+1)\) is forced.
+Iteration gives \(U(s+m)\), disjoint from \(U(s)\) since
+\(2m\le N\).
+\end{proof}
+
+Apply Lemma~\ref{lem:switch} to a good short arc \(U(s)\).
+We need \(y+r-x>N-m=2d+h+1\). In the block sequence
+\(h,d,d,d,h\) only the middle three blocks allow so large a span.
+Indeed, staying at the same block index or moving left gives at most
+\(2d+1\), and any triple using an end block gives at most
+\(2d+h+1\). Thus the two choices must be \(W(x)\) and \(W(x+d+1)\).
+Since \(x+3d+1>s+N\) and \(x<s+m\), we have
+\begin{equation}\label{eq:range}
+ d+2\le x-s\le m-1.
+\end{equation}
+
+Finally set \(q=x+m\) in \eqref{eq:grid}. The two long arcs start at
+\(x+2d+1\) and \(x+3d+1\). They miss the good arcs starting at \(x\)
+and \(x+d+1\), respectively. The two short arcs start at \(q\)
+and \(x+4d+1\). Compare each with \(U(s+N)\). By \eqref{eq:range}
+their respective separations satisfy
+\[
+ \begin{aligned}
+ d+2&\le (s+N)-q=3d+2-h-(x-s)\le 2d-h<m,\\
+ d+1&\le (x+4d+1)-(s+N)=x-s-1\le m-2.
+ \end{aligned}
+\]
+Both violate Lemma~\ref{lem:gap}. This exhausts the choices and
+completes the proof of Theorem~\ref{th:main}.
+
+\section{Boundary of the method and verification}
+
+At \(b=4\) there are only three path labels. In the even case the
+block sequence becomes \(h,d,d,h\) on a circle of \(3d+2\) vertices.
+For \(d\ge3\), choosing the middle pair at every cut gives arcs of
+length \(2d\), any two of which intersect since \(4d>3d+2\).
+Thus the intersection and block conditions alone allow a configuration
+at every cut. This explains the obstruction without asserting that
+such a configuration comes from a colouring.
+
+The accompanying Lean 4 development proves the forcing and avoidance
+statements at consecutive orders in \texttt{CyclicRamsey.exact}.
+Restricting an avoiding colouring to fewer vertices preserves the cyclic
+order, giving the least-order formulation. The files use longest-path
+labels and the two cuts above. For \(b\ge7\) the formal proof uses
+an equivalent shorter route after Lemma~\ref{lem:blocks}. Fix a good
+arc of length at most \(2d\). All choices meet it, so their union lies
+in its extension by at most \(2d-1\) places on either side. This
+covers fewer than \(N\) vertices. Cutting outside this interval turns
+the choices into pairwise intersecting intervals on a line. They have a
+common vertex, contradicting the choice that omits that vertex.
+The \href{https://github.com/yukun-impa/papers/tree/main/cyclic-ramsey-nested-matchings/anc}{supplementary files on GitHub}
+include the exact Lean version and a script to check all dependencies.
+
+\section*{Disclosure}
+AI systems developed the proofs and their Lean formalizations and
+assisted with verification and preparation of this preprint. The Lean files allow
+independent verification of the stated bounds.
+
+\begin{thebibliography}{9}
+\bibitem{BDSS}
+N.~Ba\v{s}i\'c, I.~Damnjanovi\'c, D.~Stevanovi\'c and I.~Sto\v{s}i\'c,
+\emph{Some results on small ordered and cyclic Ramsey numbers},
+\arxiv{2604.16188} (2026).
+\bibitem{G}
+R.~Gadagkar,
+\emph{Exact upper bound for \(\RC(\NM_4,\MP_\ell)\) and matching lower
+bound for \(R_{\mathrm{ord}}(K_k,\mathrm{AP}_4)\)},
+\href{https://aixiv.online/abs/2612.03481}{\mbox{aiXiv:2612.03481}} (2026).
+\bibitem{KPY}
+G.~Kucheriya, J.~Petr and J.~Yan,
+\emph{New results on cyclic and ordered Ramsey numbers},
+\arxiv{2611.08375} (2026).
+\end{thebibliography}
+\end{document}

@@ -1,10 +1,12 @@
 # Papers
 
 Preprints by Yukun Zhao. Each folder holds one paper: the PDF, its LaTeX source, and the
-files needed to check its computations.
+files needed to check its proofs or computations.
 
 | Date | Paper | Folder |
 |---|---|---|
+| December 2026 | [Cyclic Ramsey numbers of nested matchings and monotone paths](cyclic-ramsey-nested-matchings/main.pdf) | [`cyclic-ramsey-nested-matchings/`](cyclic-ramsey-nested-matchings/) |
+| December 2026 | [Exact matrix product factorizations of Latin square graphs](latin-square-graph-factorization/main.pdf) | [`latin-square-graph-factorization/`](latin-square-graph-factorization/) |
 | December 2026 | Improved bounds on the threshold of one-dimensional long-range percolation at σ = 1/2 | [`long-range-percolation-sigma-half/`](long-range-percolation-sigma-half/) |
 
 These are preprints and have not been peer reviewed.
