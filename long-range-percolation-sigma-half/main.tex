@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Improved bounds on the threshold of one-dimensional long-range percolation at sigma = 1/2},pdfauthor={Yukun Zhao}}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -32,24 +33,21 @@ one-dimensional long-range percolation at $\sigma=1/2$}
 \begin{document}
 
 \begin{abstract}
-Consider bond percolation on $\Z$ in which each pair of sites at distance $d$ is joined
-independently with probability $C d^{-3/2}$, and let $C_c$ be the critical amplitude. The
-best published upper bound is $C_c\le 0.5501$, due to Amit (2026), while Monte Carlo
-estimates give $C_c\approx 0.2548$. We prove
+Consider independent bond percolation on $\Z$ with connection probability $C d^{-3/2}$
+at distance $d$. We prove that the critical amplitude satisfies
 \[
-  0.22862\;\le\;C_c\;\le\;0.404961 .
+  0.229026\;\le\;C_c\;\le\;0.3932 .
 \]
-The proof is a second-moment argument for random increasing routes of blocks of $b$
-consecutive sites. Unlike earlier block arguments, the route may pass through any connected
-component of a block's internal graph. The component is chosen with a weight that depends on
-the block's whole internal graph, and these weights are not normalized graph by graph. The
-resulting criterion is a contraction condition for an explicit nonnegative matrix indexed by
-the subsets of a block. We verify it with exact rational arithmetic for $b=11$, with $2047$
-states. The lower bound is a first-moment bound on shortest open paths: a finite-memory
-transfer matrix with $161{,}109$ states bounds the expected number of shortest open paths of
-length $n$ from the origin, and an exact positive-vector certificate shows that it decays.
-We also report a weaker upper bound, $C_c\le 11/25$, whose proof has been checked in the
-Lean proof assistant.
+For the upper bound we extend Amit's second-moment argument to increasing routes through
+blocks of sites. A route can use any connected component of a block's internal graph.
+We weight each component according to the partition of the block and the length of the
+incoming step. We normalize the total weight in expectation separately for each step
+type. The resulting matrix contraction is verified on the $8{,}191$ nonempty subsets
+of a block of $13$ sites. For the lower bound we count shortest open paths, keeping
+track of earlier vertices to rule out shortcuts. A transfer matrix on $299{,}549$
+states gives exponential decay of the expected count. Both computations use integer
+arithmetic with rigorous bounds on rounding and infinite tails. We also report a
+separate upper bound $C_c\le 11/25$ checked in Lean.
 \end{abstract}
 
 \maketitle
@@ -74,30 +72,31 @@ Explicit upper bounds are recent. Amit \cite{Amit} applied a second-moment argum
 random monotone paths whose steps have a Sibuya distribution, and obtained explicit upper
 bounds for all $0<\sigma<1$. At $\sigma=1/2$ his Table~1 gives $C_c(1/2)\le 0.5501$. He
 also considered a coarse-grained version with blocks of $L$ sites that are required to be
-internally connected; at $\sigma=1/2$ the best choice there is $L=1$.
+internally connected. At $\sigma=1/2$ the best choice there is $L=1$.
 
 In this paper $\sigma=1/2$, and we write $C_c$ for $C_c(1/2)$.
 
 \begin{theorem}\label{thm:main}
-$C_c\le 0.404961$. More precisely, $\theta(404961/10^6)>0$.
+$C_c\le 0.3932$. More precisely, $\theta(3932/10^4)>0$.
 \end{theorem}
 
-Theorem~\ref{thm:main} follows from a general block criterion
-(Theorem~\ref{thm:criterion}) together with a finite certificate at block size $b=11$
-(Section~\ref{sec:cert}). The new ingredient is the way a route moves through a block. A
-block of $b$ sites is rarely connected inside when $C\approx 0.4$, so we let the route enter
-and leave through a single connected component of the block's internal graph. Which
-component is used, and how much weight the block receives, is decided by a table that
-depends only on the partition of the block into components. Allowing the total weight of a
-block to depend on its internal graph, subject only to having mean one, gives a further
-improvement: at $b=8$ the best graph-by-graph normalized table we found gives $0.4512$,
-while the reweighted table gives $0.4230$. Certificates at $b=8,9,10,11$ give the bounds
-$0.4230$, $0.4158$, $0.4101$ and $0.404961$.
+Theorem~\ref{thm:main} follows from a block criterion (Theorem~\ref{thm:criterion})
+and a finite computation at block size $b=13$ (Section~\ref{sec:cert}). A route enters
+and leaves a block through the same connected component of its internal graph. This
+allows it to cross a block even when the block is disconnected. We sum over all such
+choices, weighting each component according to the entire partition. The total weight
+of a block may fluctuate around one. At $b=8$ this flexibility improves the best bound
+we found with total weight fixed at one from $0.4512$ to $0.4230$.
 
-On the other side we improve the lower bound.
+The position of a component matters most when the route arrives from the adjacent block.
+A component near the left edge is easy to reach, whereas a component near the right edge
+can make the next crossing easier. We therefore use two tables of weights, one for an
+incoming step of length one and one for all longer steps. The proof keeps track of the
+two incoming steps when two independent routes meet. Only the component needs to be
+remembered between successive shared bridges.
 
 \begin{theorem}\label{thm:lower}
-$C_c\ge 0.22862$. More precisely, $\theta(C)=0$ for $C\le 22862/10^5$.
+$C_c\ge 0.229026$. More precisely, $\theta(C)=0$ for $C\le 229026/10^6$.
 \end{theorem}
 
 This improves Schulman's value $0.1913$ and, as far as we know, every published lower bound
@@ -129,13 +128,13 @@ route construction and has been checked completely in Lean~4 with Mathlib
 AI tools were used to search for the certificates, to help develop the proofs and the Lean
 formalization, and to help draft this paper. The author takes responsibility for the paper.
 The correctness of Theorems~\ref{thm:main} and~\ref{thm:lower} rests on the proofs in
-Sections~\ref{sec:proof} and~\ref{sec:lower} and on exact finite computations that a reader
+Sections~\ref{sec:proof}--\ref{sec:lower} and on exact finite computations that a reader
 can rerun.
 
 \section{Setting and notation}\label{sec:setting}
 
 \subsection{Thinning}
-Fix $G=10^6$ and define, for integers $d\ge1$,
+Fix $0<C\le 1$ and $G=10^6$. Define, for integers $d\ge1$,
 \[
   \pt(d)=\frac{C\,G}{d\,\lceil G\sqrt d\,\rceil}\;\le\;C\,d^{-3/2}.
 \]
@@ -181,58 +180,88 @@ start together, then $F$ is the probability that they meet again, and $W$ is the
 number of common points, counting the start.
 
 \subsection{Selection tables}
-A \emph{selection table} assigns to every set partition $\varpi$ of $\{0,\dots,b-1\}$ a number
-$a_\varpi>0$ and nonnegative numbers $q_\varpi(S)$, $S\in\varpi$, with
-$\sum_{S\in\varpi}q_\varpi(S)=1$. Put $M_\varpi=a_\varpi/\E[a_\Pi]$, so that $\E[M_\Pi]=1$,
-and define the weight of a component $S$ of $B_x$ by
+Write $\iota(1)=1$ and $\iota(r)=2$ for $r\ge2$. A step of length $r$ between blocks
+has \emph{type} $\iota(r)$. For each type $i$ and partition $\varpi$ choose nonnegative
+weights $w_i(\varpi,S)$, zero unless $S\in\varpi$. The weights depend only on the type
+of the incoming step and the internal partition of the destination block. Write $\Pi$
+for a partition with law $P$, and put
 \[
-  w_x(S)=M_{\Pi_x}\,q_{\Pi_x}(S),\qquad\text{so that}\qquad \sum_{S\in\Pi_x}w_x(S)=M_{\Pi_x}.
+  M_i=\sum_S w_i(\Pi,S),\qquad m_{ij}=\E[M_iM_j],\qquad
+  h_{ij,S}=\E[w_i(\Pi,S)w_j(\Pi,S)] .
 \]
-Define
+We require $\E M_i=1$ for each $i$ and $m_{ij}\ge1$ for all $i,j$. The diagonal
+inequalities follow from Jensen's inequality. The mixed inequality $m_{12}\ge1$
+must be checked separately. At the root we use the component containing $0$, with law
+$h^0_S=\P(S\in\Pi,\ 0\in S)$.
+
+\subsection{Incoming types at the first common visit}
+For two independent renewal processes started at $0$, let $f_{ij}$ be the probability
+that a first positive common point exists and the steps arriving there have ordered
+types $i,j$. Then
+\begin{equation}\label{eq:types}
+  f_{11}=\alpha^2,\qquad f_{12}=f_{21}=\frac{\alpha^3}{1-\alpha},\qquad
+  f_{22}=F-f_{11}-2f_{12}.
+\end{equation}
+Indeed, reverse the two lists of steps up to the first positive common point.
+Reversal preserves their probabilities and the absence of an interior common point.
+Thus the first types have the same joint masses as the last types on these lists.
+Two first steps of length one give an immediate meeting, proving the first formula.
+
+Count positive common points on the event that the first process starts with a step
+of length one, counting zero points off that event. Conditioning on this step and,
+alternatively, restarting at the first positive common point gives
 \[
-  \mu=\E[M_\Pi^2]\ge1,\qquad
-  h_S=\E\bigl[M_\Pi^2\,q_\Pi(S)^2\,\mathbf 1\{S\in\Pi\}\bigr],
+  \alpha\sum_{n\ge0}u_nu_{n+1}=(f_{11}+f_{12})W.
 \]
+Since $u_{n+1}/u_n=(n+\alpha)/(n+1)$,
 \[
-  h^0_S=\P(\text{the component of $0$ in $B_0$ is $S$}),
+  n u_n^2-(n+1)u_{n+1}^2
+  =\left(1-2\alpha-\frac{(1-\alpha)^2}{n+1}\right)u_n^2 .
 \]
-and, for states $S,U$,
-\[
-  K_{SU}=\sum_{r\ge1}\pi_r^2\,\kappa_{SU}(r).
-\]
-Since $\kappa_{SU}(r)\le 1/\sum_{s,u}\pt(br+u-s)=O(r^{3/2})$ and $\pi_r^2=O(r^{-2-2\alpha})$,
-$K_{SU}$ is finite because $\alpha>1/4$.
+Summing and using $n u_n^2\to0$ gives
+$\sum_{n\ge0}u_n^2/(n+1)=(1-2\alpha)W/(1-\alpha)^2$. Substitution in the recurrence
+yields $\sum_{n\ge0}u_nu_{n+1}=\alpha W/(1-\alpha)$, proving~\eqref{eq:types}
+by symmetry and $\sum_{i,j}f_{ij}=F$.
 
 \section{The block criterion}\label{sec:proof}
 
-\begin{theorem}\label{thm:criterion}
-Fix $b$, $\alpha\in(1/4,1/2)$, $C\in(0,1]$ and a selection table, and suppose $\mu F<1$. Put
+For states $S,U$ define
 \[
-  c=\frac{F}{1-\mu F},\qquad
-  T_{SU}=h_U\Bigl(K_{SU}+c\sum_{A}h_AK_{AU}\Bigr)
+  K_i(S,U)=\sum_{r:\,\iota(r)=i}\pi_r^2\kappa_{SU}(r),\qquad
+  B_{SU}=\sum_{i=1}^2 K_i(S,U)h_{ii,U}.
 \]
-for states $S,U$, where $A$ ranges over all states. If there are a vector $v$ with all
-entries $v_S\ge1$ and a number $\eta<1$ such that
+Writing $L=\sum_{s\in S,u\in U}\pt(br+u-s)$, the probability of no bridge is at
+most $e^{-L}$. Thus $\kappa_{SU}(r)\le1/(e^L-1)\le1/L=O(r^{3/2})$ and the series
+converge for $\alpha>1/4$.
+
+\begin{theorem}\label{thm:criterion}
+Fix $b$, $\alpha\in(1/4,1/2)$, $C\in(0,1]$ and selection tables satisfying the
+conditions above. Suppose $d=\sum_{i,j}f_{ij}m_{ij}<1$. Put
+\[
+  g_A=\frac{\sum_{i,j}f_{ij}h_{ij,A}}{1-d},\qquad
+  T_{SU}=B_{SU}+\sum_A g_A B_{AU},\qquad \tau=\frac{1-F}{1-d}.
+\]
+If a vector $v>0$ and a number $\eta<1$ satisfy
 \begin{equation}\label{eq:contraction}
-  \sum_U T_{SU}v_U\le \eta\,v_S\qquad\text{for every state }S,
+  \sum_U T_{SU}v_U\le\eta v_S\qquad\text{for every state }S,
 \end{equation}
-then $\theta(C)\ge (1-\eta)(1-\mu F)/\bigl((1-F)\,h^0\!\cdot v\bigr)>0$.
+then $\theta(C)\ge (1-\eta)\min_S v_S/(\tau\,h^0\!\cdot v)>0$.
 \end{theorem}
 
-When $b=1$ and $M\equiv1$, the matrix $T$ is the scalar $K+cK=WK$ with
-$K=\sum_r\pi_r^2(1-p(r))/p(r)$, and~\eqref{eq:contraction} becomes the renewal
-second-moment condition $WK<1$; this is the type of criterion used by Amit
-\cite[Theorem~2]{Amit}, specialized to undirected bonds.
+For identical tables write $\mu=m_{ij}$, $h_S=h_{ij,S}$ and $K=K_1+K_2$.
+Then $d=F\mu$, $g_A=Fh_A/(1-F\mu)$ and $B_{SU}=K_{SU}h_U$. At $b=1$ the
+criterion reduces to $WK<1$, the renewal second-moment condition of the type used
+by Amit \cite[Theorem~2]{Amit}, here for undirected bonds with probabilities $\pt$.
 
 \begin{proof}
 \emph{Routes.} Let $0=X_0<X_1<X_2<\cdots$ be a renewal process on the block indices with step
 law $\pi$, independent of $\widetilde\omega$, and write $\E_X$ for the expectation over it. A
 \emph{route} of length $n$ along $X$ is a choice of components $S_k$ of $B_{X_k}$ for
-$1\le k\le n$; we set $S_0$ to be the component of $0$ in $B_0$. Let $H_k$ be the bridge from
-$S_{k-1}\subset B_{X_{k-1}}$ to $S_k\subset B_{X_k}$, and $p_k$ its probability. Define
+$1\le k\le n$. Set $S_0$ to be the component of $0$ in $B_0$. Let $H_k$ be the bridge from
+$S_{k-1}\subset B_{X_{k-1}}$ to $S_k\subset B_{X_k}$, and $p_k$ its probability. For $i_k=\iota(X_k-X_{k-1})$ define
 \[
-  Z_n=\E_X\sum_{S_1,\dots,S_n}\ \prod_{k=1}^n w_{X_k}(S_k)\ \prod_{k=1}^n\frac{\mathbf
-  1_{H_k}}{p_k},
+  Z_n=\E_X\sum_{S_1,\dots,S_n}\ \prod_{k=1}^n
+     w_{i_k}(\Pi_{X_k},S_k)\frac{\mathbf 1_{H_k}}{p_k},
 \]
 a function of $\widetilde\omega$. If $Z_n>0$, some route has all its bridges open. Since every
 $S_k$ is connected inside its block, $\widetilde\omega$ then contains an open path from $0$ to
@@ -243,9 +272,10 @@ $B_{X_n}$, and $X_n\ge n$. Hence
 
 \emph{First moment.} Fix the skeleton $X$ and the route. Conditional on $\cG$, the bridges
 $H_1,\dots,H_n$ test bonds between distinct pairs of blocks, so they are independent and
-$\E[\prod_k \mathbf 1_{H_k}/p_k\mid\cG]=1$. Summing the weights over the route gives
-$\prod_{k=1}^n M_{\Pi_{X_k}}$, and since $X_1,\dots,X_n$ are distinct and different from
-$X_0=0$, its expectation is $\prod_k\E M=1$. By Tonelli, $\E Z_n=1$.
+$\E[\prod_k \mathbf 1_{H_k}/p_k\mid\cG]=1$. Summing over component choices now gives the product of
+the total weights $M_{i_k}$ evaluated at the successive blocks. The visited blocks are
+distinct, the types are fixed by $X$, and each weight has mean one. By Tonelli's
+theorem $\E Z_n=1$.
 
 \emph{Second moment.} Let $X'$ be an independent copy of $X$, and consider two routes
 $(S_k)$ along $X$ and $(S'_j)$ along $X'$. A bond determines the pair of blocks that contain
@@ -263,100 +293,183 @@ therefore independent except that matched pairs coincide, and
 \]
 where $\mathcal M$ ranges over the sets of matched pairs, which we call \emph{marks}.
 
-Fix $X,X'$ and a set of marks with its components. Sum over the remaining component choices
-and take the expectation over $\cG$. Internal graphs of different blocks are independent, so
-the expectation factorizes over blocks:
+Fix $X,X'$, the marked bridges, and the components at their endpoints. Sum over all
+other component choices and average over the internal graphs. The resulting factors
+are independent across blocks.
 \begin{itemize}
-\item a block visited by exactly one of the two routes contributes $\E[M_\Pi]=1$;
-\item a block $B_y$ with $y\ne0$ visited by both routes, but not an endpoint of a mark,
-contributes $\E\bigl[\bigl(\sum_Sw_y(S)\bigr)^2\bigr]=\mu$;
-\item a block $B_y$ with $y\ne0$ that is an endpoint of one or two marks contributes
-$\E[w_y(S)^2]=h_S$, where $S$ is the common component of both routes there (a route leaves a
-block through the component by which it entered, so two marks at the same block use the same
-component);
-\item the root block contributes $h^0_S$ if a mark starts there with component $S$, and $1$
-otherwise.
+\item A block visited by only one route contributes $\E M_i=1$.
+\item A common non-root block with incoming types $i,j$ contributes $m_{ij}$ if it
+is not incident to a mark. If it is an endpoint of a mark, it contributes $h_{ij,S}$
+for the prescribed common component $S$. This factor occurs only once even if one
+mark ends there and another begins there, since a route leaves through the component
+by which it entered.
+\item The root contributes $h^0_S$ if a mark starts there with component $S$ and
+$1$ otherwise.
 \end{itemize}
 
-\emph{Summing over the skeletons.} First drop the truncation at $n$ steps. Every factor above
-is at least $1$ for a common visit and equal to $1$ for a block visited once, and every
-$\kappa$ is nonnegative. Truncating the two skeletons at $n$ steps can only turn common visits
-into single visits and remove possible marks, so $\E Z_n^2$ is at most the same sum computed for
-the infinite skeletons, with the factor $\mu$ at every common visit that is not a mark endpoint.
+\emph{Extending the paths.} Couple the two finite skeletons to their infinite
+continuations. In each term of the finite expansion keep the marks and their endpoint
+components fixed. Every factor at a marked endpoint remains unchanged, including
+its incoming types when away from the root. Each new common point is unmarked in
+this term, so it replaces a factor of one by $m_{ij}\ge1$. New single visits
+contribute one. All additional terms involving new marks are nonnegative. Thus the
+infinite expansion bounds $\E Z_n^2$ from above. This comparison needs no lower
+bound on $h_{ij,S}$ or $h^0_S$. Almost surely there are only finitely many common
+points, since their expected number is $W<\infty$.
 
-The common points $0=Y_0<Y_1<\cdots$ of $X$ and $X'$ form a renewal process with defective
-step law: by the strong Markov property the two processes restart together at each common
-point, and the probability that they meet again is $F$. A mark is a pair of consecutive common
-points $Y_{i-1},Y_i=Y_{i-1}+r$ at which both processes take the single step $r$; given $Y_{i-1}$,
-this happens with probability $\pi_r^2$. Expanding over marks, the gaps between consecutive
-common points are of two kinds: marked gaps, which carry $\pi_r^2\kappa_{SU}(r)$ for the
-components at their ends, and unmarked gaps, whose total probability is $F$ (marked steps are
-not removed from the unmarked mass, because we expanded $1+\kappa$).
+\emph{Summing over common points.} The two processes restart independently at each
+common point. The next common point has arrival types $i,j$ with mass $f_{ij}$,
+and with probability $1-F$ there is no further meeting. A marked bridge must span a
+gap between consecutive common points, with both processes taking the same single
+step $r$. This event has mass $\pi_r^2$. The mark contributes $\kappa_{SU}(r)$
+and its arrival contributes $h_{\iota(r)\iota(r),U}$. Summing gives $B_{SU}$,
+with the component at the start already accounted for. Unmarked gaps retain the
+full masses $f_{ij}$, since even a matched bridge supplies a constant term in
+$1+\kappa$.
 
-Consider the successive marks. After a mark ending with component $U$, the next mark either
-starts at the same common point, which gives the factor $K_{UV}$ for a mark from $U$ to $V$, or
-starts at a later common point. In the second case there are $k\ge1$ unmarked gaps; the first
-$k-1$ common points reached are not mark endpoints and contribute $\mu$ each, and the last one
-is the start of the mark, with a free component $A$ and factor $h_A$. Summing over $k$ gives
-$\sum_{k\ge1}F^k\mu^{k-1}=c$. Each mark endpoint $V$ contributes $h_V$ once. So the
-contribution of the next mark, as a function of the end state $U$ of the previous one and the
-end state $V$ of the new one, is exactly $T_{UV}$. For the first mark the same computation
-applies with the root in place of the previous end: either the mark starts at the root, with
-weight $h^0_S$ on its start component $S$, or after $k\ge1$ unmarked gaps. Since
-$\sum_Sh^0_S=1$, this gives the row vector $h^{0\top}T$. After the last mark, let $N$ be the
-number of further common points. Then $\P(N\ge j)=F^j$ and these points contribute
-$\E\mu^N=\sum_{j\ge0}(1-F)F^j\mu^j=(1-F)/(1-\mu F)=:\tau$, which is finite because $\mu F<1$.
-The term with no marks is also $\tau$. Altogether
+After a mark ending in $S$, the next mark can start immediately in $S$, giving
+$B_{SU}$ for arrival in $U$. If there are $k\ge1$ unmarked gaps first, each of
+the first $k-1$ arrivals has total weight $d$. The last arrival must match in the
+component $A$ where the new mark starts. Its incoming types may differ. The total
+contribution for this departure component, summed over the possible delays, is
 \[
-  \E Z_n^2\le \tau\Bigl(1+\sum_{k\ge1}h^{0\top}T^k\mathbf 1\Bigr).
+  \sum_{k\ge1} d^{k-1}\sum_{i,j} f_{ij}h_{ij,A}=g_A .
 \]
+Multiplying by $B_{AU}$ and summing over $A$ gives the second term of $T_{SU}$.
+For the first mark we average over the root law $h^0$, which sums to one even
+when the first mark is delayed.
 
-\emph{Conclusion.} $T$ has nonnegative entries and $v\ge\mathbf 1$, so
-$T^k\mathbf 1\le T^kv\le\eta^kv$ by~\eqref{eq:contraction}, and
-$1=h^0\!\cdot\mathbf 1\le h^0\!\cdot v$. Hence $\E Z_n^2\le\tau\,h^0\!\cdot v/(1-\eta)$ for every
-$n$, and by~\eqref{eq:reach} the event $E_n=\{0$ is joined in $\widetilde\omega$ to a site
-$\ge bn\}$ has probability at least $\delta=(1-\eta)/(\tau\,h^0\!\cdot v)$. The events $E_n$
-decrease, so $\P(\bigcap_nE_n)\ge\delta$. On $\bigcap_nE_n$ the cluster of $0$ is unbounded,
-hence infinite. Since $\widetilde\omega\le\omega$, $\theta(C)\ge\delta$.
+After the last mark, $k$ further common points followed by no further meeting
+contribute $d^k(1-F)$. Summing gives $\tau$, also the full contribution when
+there are no marks. Grouping the nonnegative terms by the number of marks gives
+\[
+  \E Z_n^2\le \tau\sum_{k\ge0}(h^0)^\top T^k\mathbf1
+  \le\frac{\tau\,h^0\!\cdot v}{(1-\eta)\min_S v_S},
+\]
+since $T^k\mathbf1\le\eta^k v/\min_S v_S$ by~\eqref{eq:contraction}.
+The events in~\eqref{eq:reach} decrease with $n$, and on their intersection the
+cluster of $0$ is unbounded. Applying~\eqref{eq:reach} and the monotone coupling
+proves the theorem.
 \end{proof}
 
-\begin{remark}[Monotonicity]\label{rem:mono}
-$F$ increases with $W$, and $c$ increases with $F$ and with $\mu$. The entries of $T$ increase
-with $c$ and with each $K_{SU}$. So~\eqref{eq:contraction} may be checked with upper bounds for
-$W$ and the $K_{SU}$ in place of the true values, provided $\mu F<1$ for the upper bound of $F$.
+\begin{remark}[One-sided bounds]\label{rem:mono}
+In~\eqref{eq:types}, only $f_{22}$ depends on $W$, and it increases with $W$.
+Upper bounds for $W,m_{ij},h_{ij,S}$ and each $K_i(S,U)$ thus give upper bounds
+for $d$ and $T$, provided the upper bound on $d$ is below one. The condition
+$m_{ij}\ge1$ requires a separate lower bound.
 \end{remark}
 
 \section{The certificates}\label{sec:cert}
 
-A certificate consists of $b$, a rational $C$, a rational $\alpha$, integers $a_\varpi\ge1$,
-integer numerators of $q_\varpi(S)$ over a common denominator, and a positive rational vector
-$v$ indexed by the $2^b-1$ states. The verifier does the following, in exact rational or integer
-arithmetic.
-\begin{enumerate}
-\item It computes the exact law $P(\varpi)$ of the internal partition over a common
-denominator. For a set $X$ of sites, the probability that the internal bonds of $X$ connect
-$X$ is computed by the usual recursion over the component of the smallest site, and
-$P(\varpi)$ is the product of these connection probabilities over the blocks of $\varpi$ and
-of the probabilities that all bonds between different blocks of $\varpi$ are closed.
-\item From the table it computes $\E a$, $\mu$ and every $h_S$ exactly.
-\item It computes an upper bound for $W$ from the exact values $u_d$ for $d\le N=65{,}536$ and
-the bound $u_d\le u_N((N+1)/(d+1))^{1-\alpha}$ for $d>N$, and checks $\mu F<1$.
-\item It computes an upper bound for each $K_{SU}$. Jumps $1\le r\le 256$ use the exact
-products. For $256<r\le N$ it uses $\kappa\le1/\sum_{s,u}\pt(br+u-s)$, Jensen's inequality
-for $d\mapsto d^{-3/2}$ and a second-order Taylor bound. Jumps $r>N$ use
-$\pi_r\le\pi_N(N/r)^{1+\alpha}$ and an integral bound. All rounding is upward on a grid of
-$10^{-36}$.
-\item It checks~\eqref{eq:contraction} row by row with exact integer arithmetic, and reports
-an upward-rounded bound on $\eta$.
-\end{enumerate}
-By Remark~\ref{rem:mono}, success proves $\theta(C)>0$ by Theorem~\ref{thm:criterion}. All
-certificates below use $q_\varpi$ with denominator $1000$ and Sibuya steps with no tilt.
+\subsection{The two tables for thirteen sites}
+Take $b=13$, $C=0.3932$, $\alpha=363/1000$ and $N=65{,}536$.
+The file \texttt{b13.json} supplies four positive integer arrays $L,R_1,R_2,V$,
+named \texttt{base}, \texttt{short\_weights}, \texttt{long\_weights} and
+\texttt{vector}. Each array is listed in order of increasing mask
+$\sum_{s\in S}2^s$, from $1$ to $8{,}191$. For $S\in\varpi$ set
+\[
+ a_i(\varpi,S)=\max\left\{1,\left\lfloor
+ \frac{10^8 R_i(S)}{304338115+\sum_{U\in\varpi}L(U)}
+ \right\rfloor\right\},\qquad
+ A_i(\varpi)=\sum_{S\in\varpi}a_i(\varpi,S).
+\]
+For each $S\in\varpi$ put $w_i(\varpi,S)=a_i(\varpi,S)/\E A_i(\Pi)$ and take $w_i$ to be zero elsewhere. The test vector is $v_S=V(S)/\max_U V(U)$. This specifies both
+tables without storing a row for each partition.
+
+\subsection{Partition probabilities and moments}
+For a nonempty set $X$ of sites let $c(X)$ be its internal connectivity probability.
+If $S\subseteq X$ contains the least site of $X$, the probability that its component
+in $X$ is exactly $S$ is
+\[
+   p_X(S)=c(S)\prod_{s\in S,\,t\in X\setminus S}(1-\pt(|s-t|)).
+\]
+The identity $c(X)=1-\sum_{S\subsetneq X:\,\min X\in S}p_X(S)$ determines all
+$c(X)$ in increasing order of mask, starting with singletons. The computation is
+exact, using the product of all internal bond denominators on $X$ as a common
+denominator. Conditional on this choice of $S$, bonds inside $X\setminus S$
+retain their original law. Recursing on that set therefore enumerates each
+partition once with the correct product of probabilities.
+
+Let $Q=2^{62}$. The verifier encloses each $p_X(S)$ between multiples of $1/Q$,
+rounding down and up again after each multiplication along a branch. It visits
+$27{,}644{,}437$ leaves. The interval for their total mass contains one and has
+width less than $9\cdot10^{-12}$. Summing the two endpoints times the nonnegative
+integers $A_i$ and $A_i A_j$ gives bounds on their expectations. The same operation
+with $a_i(\Pi,S)a_j(\Pi,S)$ gives the numerator for $h_{ij,S}$. To bound a quotient
+from above we divide the upper numerator by the product of the lower means, and
+conversely for a lower bound. In particular,
+\[
+   1.099892814598\le m_{12}\le 1.099892814618.
+\]
+
+\subsection{Renewals and bridges}
+The verifier rounds the recurrences for $u_n$ and $\pi_r$ upward on the grid
+$2^{-192}$ through $N$. For $n>N$, convexity gives
+\[
+ u_n\le u_N\left(\frac{N+1}{n+1}\right)^{1-\alpha},
+ \qquad \pi_n\le\pi_N\left(\frac{N}{n}\right)^{1+\alpha}.
+\]
+Indeed, the successive ratios $1-(1-\alpha)/n$ and $1-(1+\alpha)/n$ are
+bounded above by $(1+1/n)^{-(1-\alpha)}$ and $(1-1/n)^{1+\alpha}$, respectively.
+Integration gives $\sum_{n>N}u_n^2\le u_N^2(N+1)/(1-2\alpha)$. We use the
+resulting upper bound on $W$ only in $f_{22}$ in~\eqref{eq:types}.
+
+For $1\le r\le48$ the verifier computes upper bounds on the probability
+$q=1-p_{SU}(r)$ by rounding the closed bond probabilities and their products
+up to multiples of $1/Q$. It checks that each upper bound is less than one.
+Rounding $\pi_r^2$ upward and then rounding $\pi_r^2 q/(1-q)$ upward, both on
+the grid $2^{-48}$, bounds the summand of $K_{\iota(r)}(S,U)$. Its product with
+$h_{\iota(r)\iota(r),U}v_U$, itself rounded up to the grid $1/Q$ before
+multiplication, contributes to the upper bound on $(Bv)_S$.
+
+For the remaining steps let $\ell(S)=|S|^{-1}\sum_{s\in S}s$ and
+$\Delta=\ell(U)-\ell(S)$, so $|\Delta|\le12$. Since
+$\pt(t)\ge C t^{-3/2}/(1+1/G)$, Jensen's inequality and the bound preceding
+Theorem~\ref{thm:criterion} give
+\[
+  \kappa_{SU}(r)\le\frac{1+1/G}{C|S||U|}(br+\Delta)^{3/2}.
+\]
+For $48<r\le N$ use $\sqrt{1+y}\le1+y/2$ with $y=\Delta/x$, $x=br$, to get
+\[
+ (x+\Delta)^{3/2}\le\sqrt{x}\left(x+\tfrac32\Delta+\frac{72}{x}\right).
+\]
+Writing $x+\tfrac32\Delta=(x-18)+\tfrac32(\Delta+12)$ keeps both terms
+nonnegative when rounding $\sqrt x$ and $\pi_r$ upward. For $r>N$ use
+$br+\Delta\le (bN+12)r/N$ and integrate the decreasing power to obtain
+\[
+ \sum_{r>N}\pi_r^2(br+\Delta)^{3/2}
+ \le \pi_N^2(bN+12)^{3/2}\frac{N}{2\alpha-1/2}.
+\]
+The resulting bound for the part of $K_2(S,U)$ beyond $48$ has the form
+$(a+c\Delta)/(|S||U|)$ with rational coefficients. Thus two sums over $U$,
+of $h_{22,U}v_U/|U|$ and of its product with $\ell(U)$, suffice for every row.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The verifier rounds the upper bounds on $(Bv)_S$ up to multiples of $2^{-192}$
+and computes the remaining sums and ratios as rationals. It obtains
+\[
+ d\le0.436239369752,\qquad \sum_A g_A(Bv)_A\le0.044098509505 .
+\]
+Over all $8{,}191$ states the largest upper bound occurs at the full block, with
+\[
+ \max_S\frac{(Bv)_S+\sum_A g_A(Bv)_A}{v_S}\le0.999878496843<1 .
+\]
+Remark~\ref{rem:mono} and Theorem~\ref{thm:criterion} give $\theta(0.3932)>0$.
+\end{proof}
+
+\subsection{Comparison with a single table}
+Table~\ref{tab:cert} gives smaller certificates using identical tables for the
+two types. Here $w_i(\varpi,S)=a_\varpi q_\varpi(S)/\E a_\Pi$, with a positive
+integer multiplier $a_\varpi$ and component probabilities $q_\varpi(S)$ in
+multiples of $1/1000$. The separate verifiers compute the partition moments
+exactly and use a direct bridge sum through $r=256$, followed by bounds on the
+remaining terms. Only the rigorous column is used to certify contraction.
 
 \begin{table}[ht]
 \centering
 \begin{tabular}{rrrrrr}
 \toprule
-$b$ & $C$ & $\alpha$ & $\mu$ & exact bound on $\eta$ & independent value of $\eta$\\
+$b$ & $C$ & $\alpha$ & $\mu$ & rigorous $\eta$ bound & numerical $\eta$\\
 \midrule
 8  & $0.4230$   & $37/100$      & $1.0886551$ & $0.999889850312$ & $0.999887490$\\
 9  & $0.4158$   & $363/1000$    & $1.0979149$ & $0.999919302228$ & $0.999916687$\\
@@ -365,32 +478,18 @@ $b$ & $C$ & $\alpha$ & $\mu$ & exact bound on $\eta$ & independent value of $\et
 \bottomrule
 \end{tabular}
 \medskip
-\caption{Certificates. The exact bound is the output of the exact verifier described above,
-which uses upper enclosures of $W$ and $K$. The independent value is a separate
-double-precision computation of the true $\eta$ (no enclosures) by code written from the
-statement of Theorem~\ref{thm:criterion}; it sums $K_{SU}$ exactly to $r=1024$ or $2048$
-and uses an asymptotic expansion beyond. It is not rigorous, but it agrees with $\mu$ to all
-printed digits and lies just below the exact upper bound, as it should.}
+\caption{Single-table certificates. The entries for $\mu$ are rounded. The
+last column is a separate floating-point calculation with an asymptotic tail
+approximation, included as a check.}
 \label{tab:cert}
 \end{table}
-
-For $b=11$ there are $678{,}570$ set partitions and $2047$ states, and the contraction holds
-with margin about $10^{-5}$. As a negative control, the $b=8$ table and vector at $C=0.4229$
-give $\eta>1$.
-
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-Apply Theorem~\ref{thm:criterion} with the $b=11$ certificate of Table~\ref{tab:cert}, whose
-exact verification gives $\eta\le0.999989967031<1$.
-\end{proof}
+\newpage
 
 \section{The lower bound}\label{sec:lower}
 
-In this section we work with the original model $\omega$, with $p_r=Cr^{-3/2}$ and
-$0<C<1$.
-
 \subsection{Shortest open paths}
-Since $\sum_{r\ge1}p_r<\infty$, every site has finitely many open bonds almost surely, so the
-open graph is locally finite. If the cluster of $0$ is infinite, it contains sites at every
+Return to the original model with $p_r=Cr^{-3/2}$ and $0<C<1$. Since
+$\sum_{r\ge1}p_r<\infty$, the open graph is almost surely locally finite. If the cluster of $0$ is infinite, it contains sites at every
 graph distance $n$ from $0$, and hence an open path $0=v_0,v_1,\dots,v_n$ that is a shortest
 open path between its endpoints. Call such a path an \emph{open geodesic} of length $n$, and
 let $N_n$ be the number of them starting at $0$. Then $\theta(C)\le\P(N_n\ge1)\le\E N_n$ for
@@ -401,11 +500,11 @@ bond $\{v_i,v_k\}$ with $i\le k-2$ is closed, since otherwise the path could be 
 These bonds are distinct for distinct pairs $\{i,k\}$. So for any choice of sets
 $M_k\subseteq\{v_0,\dots,v_{k-2}\}$, independence gives
 \begin{equation}\label{eq:geo}
-  \P(v_0,\dots,v_n\text{ is an open geodesic})\le\prod_{k=1}^n p_{|v_k-v_{k-1}|}
-  \prod_{x\in M_k}\bigl(1-p_{|v_k-x|}\bigr).
+  \P(v_0,\dots,v_n\text{ is an open geodesic})\le\prod_{k=1}^n\biggl[p_{|v_k-v_{k-1}|}
+  \prod_{x\in M_k}\bigl(1-p_{|v_k-x|}\bigr)\biggr].
 \end{equation}
-We take $M_k$ to be a \emph{memory} that depends only on the path up to $v_{k-1}$, chosen as
-follows.
+We choose $M_k$ using the vertices remembered at $v_{k-1}$ and the length of the
+proposed step.
 
 \subsection{The memory rule}
 Write $j_k=v_k-v_{k-1}$ for the signed steps. The memory before step $k$ consists of a
@@ -414,29 +513,27 @@ Write $j_k=v_k-v_{k-1}$ for the signed steps. The memory before step $k$ consist
 \item The base is given by the longest initial segment of the steps $(j_{k-1},j_{k-2},\dots)$,
 newest first, whose magnitudes are at most $32,10,5,2$ respectively (so it has at most four
 steps). Its vertices are the \emph{tip} $v_{k-1}$ and the earlier endpoints
-$v_{k-2},v_{k-3},\dots$ of the steps in the segment. The base is always the most recent part
-of the path, and the extra vertex is older than every base vertex, so the order of recency
-of the remembered vertices is determined by their positions in the path.
-\item When the step $j_k$ is taken, the new base is computed from $(j_k,j_{k-1},\dots)$. Among
+$v_{k-2},v_{k-3},\dots$ of the steps in the segment. The extra vertex, when present, is older than all base vertices.
+\item For $|j_k|\le32$ compute the new base from $(j_k,j_{k-1},\dots)$. Among
 the old base vertices that fall out of the new base and the old extra vertex, those within
-distance $12$ of the new tip $v_k$ are candidates; the new extra vertex is the nearest
+distance $16$ of the new tip $v_k$ are candidates. The new extra vertex is the nearest
 candidate, with ties broken in favour of the more recent vertex, or none if there is no
 candidate.
-\item A step with $|j_k|>32$ empties the memory.
+\item A step with $|j_k|>32$ resets the memory to the new tip alone.
 \end{itemize}
 For a step $j$ with $1\le|j|\le 32$ from a memory state, we let $M_k$ be the old base vertices
-other than the tip, together with the old extra vertex; for $|j|>32$ we let $M_k=\emptyset$.
+other than the tip, together with the old extra vertex. For $|j|>32$ we let $M_k=\emptyset$.
 In both cases $M_k\subseteq\{v_0,\dots,v_{k-2}\}$, so~\eqref{eq:geo} applies.
 
-The memory is determined by the positions of its vertices relative to the tip, together with
-their order of recency. Call this the \emph{state} $s$. A step $j$ with $1\le|j|\le32$ that
-lands on a remembered position cannot occur on a path with distinct vertices; for the other
+The \emph{state} $s$ records the ordered base and optional extra vertex relative to
+the tip. A step $j$ with $1\le|j|\le32$ that
+lands on a remembered position cannot occur on a path with distinct vertices. For the other
 steps the next state $s\cdot j$ and the weight
 \[
   w(s,j)=p_{|j|}\prod_{x\in M(s)}\bigl(1-p_{|j-x|}\bigr)
 \]
 depend only on $s$ and $j$, where $M(s)$ denotes the remembered positions other than the tip.
-Let $T$ be the nonnegative matrix on states with
+Write $\emptyset$ for the state with just the tip. Define the nonnegative transfer matrix by
 \[
   T(s,t)=\sum_{1\le|j|\le32,\ s\cdot j=t}w(s,j)\;+\;\mathbf 1\{t=\emptyset\}\,
   2\sum_{r\ge33}p_r .
@@ -453,7 +550,7 @@ weights $w(s,j)$ along it, with $p_{|j|}$ for the long steps. Every such sequenc
 also accepted by the automaton (it never lands on a remembered position), so the sum is at
 most the sum of the weights over all accepted step sequences of length $n$ from $\emptyset$,
 which is $(T^n\mathbf1)(\emptyset)$ once the long steps are grouped. The larger sum also
-counts some sequences that revisit forgotten vertices; their weights are nonnegative.
+counts some sequences that revisit forgotten vertices. Their weights are nonnegative.
 \end{proof}
 
 The reflection $x\mapsto -x$ maps states to states and preserves all weights, so
@@ -463,32 +560,49 @@ $\bar v>0$ satisfies $\bar T\bar v\le\eta\bar v$, then $v(s)=\bar v([s])$ satisf
 and Lemma~\ref{lem:transfer} gives $\E N_n\le\eta^n v(\emptyset)/\min v$.
 
 \subsection{The certificate}
-Starting from $\emptyset$, the memory rule reaches $161{,}109$ reflection classes, and $\bar T$
-has $9{,}453{,}423$ nonzero entries. An exact verification replaces every entry by an upper
-bound on a grid of $2^{-62}$: $p_r$ is rounded up and each factor $1-p_r$ is rounded up using a
-lower bound for $p_r$, both through integer square roots, and the reset mass is bounded by
-$2C\bigl(\sum_{r=33}^{4096}r^{-3/2}+2/\sqrt{4096}\bigr)$. It then checks
-$\bar T\bar v\le\eta\bar v$ row by row in integer arithmetic for a positive integer vector
-$\bar v$.
+Breadth-first enumeration from $\emptyset$ gives $299{,}549$ reflection classes.
+There are $17{,}806{,}760$ allowed signed short steps across these classes and one
+reset per class, giving $18{,}106{,}309$ terms before combining equal destinations.
+We write $\bar T_C$ to indicate the amplitude.
+
+Let $H=229/1000$ and $D=10^{12}$. For $1\le r\le4096$ compute
+$f_r=\lfloor DH/r^{3/2}\rfloor$ by integer square root. Start the integer weight
+of a short step at $f_{|j|}+1$. For each remembered vertex at distance $r$ from
+the new tip, replace the current weight $w$ by
+$\lceil w(1-f_r/D)\rceil$, taking base vertices from newest to oldest and the
+extra vertex last. For the reset use
+\[
+  2\sum_{r=33}^{4096}(f_r+1)+\left\lfloor\frac{4DH}{64}\right\rfloor+1,
+\]
+since $\sum_{r>4096}r^{-3/2}\le2/64$. The resulting integer matrix $A$
+satisfies $D\bar T_H\le A$ entrywise.
 
 \begin{proof}[Proof of Theorem~\ref{thm:lower}]
-At $C=0.22862$ the exact check gives $\eta\le0.999880921<1$ for a vector obtained by power
-iteration. Hence $\E N_n\to0$ and $\theta(0.22862)=0$. Since $\theta$ is nondecreasing in $C$,
-$\theta(C)=0$ for all $C\le0.22862$.
+Starting at $v^{(0)}=D\mathbf1$, perform eleven updates
+$v^{(k+1)}=\lceil Av^{(k)}/D\rceil$ entrywise. For $v=v^{(11)}>0$ the twelfth
+matrix product verifies $Av\le999884231742\,v$ in every row.
+
+For $H\le C\le1$ the opening probability scales by $C/H$, every closure factor
+decreases, and the exact reset mass scales by $C/H$. Thus
+$\bar T_C\le(C/H)\bar T_H$ before rounding. At $C=0.229026$ we obtain
+\[
+ \bar T_C v
+ \le \frac{229026}{229000}\frac{999884231742}{10^{12}}\,v
+ =\frac{57249871514735823}{57250000000000000}\,v < v .
+\]
+Lemma~\ref{lem:transfer} and reflection symmetry give $\E N_n\to0$. Hence
+$\theta(0.229026)=0$, and monotonicity gives the same conclusion for all
+smaller amplitudes.
 \end{proof}
 
-We have checked this in two ways with separate code. The first computes the certificate
-above at $0.2280$, where $\eta\le0.9972799$, and transfers it to $0.22862$ by the elementary
-inequality $T_{C'}\le (C'/C)\,T_C$ for $C\le C'$, which holds because each weight is $C$ times
-a product of factors $1-Ca$ that decrease in $C$. This gives $\eta\le0.99999184$ at
-$C'=0.22862$. The second checks the rows directly at $0.22862$ with its own vector, as in the
-proof. For comparison, the same matrix at $C=0.2287$ has spectral radius above one, so the
-memory rule itself cannot reach much beyond $0.2286$; without the extra vertex
-(radius $0$, $26{,}317$ classes) the method gives $0.2263$.
+A second program constructs the states using signed increments and checks the
+rows directly at $C=0.229026$ on a $2^{-62}$ grid. It uses floating-point power
+iteration to propose a positive integer vector. The final row comparisons use
+integer arithmetic and give a maximum ratio at most $0.999992181643$.
 
 \section{A formally verified bound}\label{sec:lean}
 
-The Lean development defines the model directly: bonds are pairs $x<y$ in $\Z$, the bond
+The Lean development uses bonds given by pairs $x<y$ in $\Z$. The bond
 measure is the product of Bernoulli measures with parameters $C/(y-x)^{3/2}$, the percolation
 probability is the measure of the set of configurations in which the set of sites reachable
 from $0$ is infinite, and the critical value is the infimum of the $C\in[0,1]$ with positive
@@ -501,36 +615,39 @@ states that the critical value of the undirected model is at most $11/25$, with 
 The check depends only on the standard axioms \texttt{propext}, \texttt{Classical.choice} and
 \texttt{Quot.sound}, and contains no \texttt{sorry}. This proves Theorem~\ref{thm:lean}. The
 proof follows a related second-moment argument for routes that track the bonds entering a
-window of six sites, with a finite certificate checked inside Lean. A formal proof of
-Theorem~\ref{thm:criterion} and of the $b=11$ certificate is not yet complete.
+window of six sites, with a finite certificate checked inside Lean. The Lean
+check covers Theorem~\ref{thm:lean} alone. The two sharper bounds in
+Theorems~\ref{thm:main} and~\ref{thm:lower} use the mathematical proofs and
+finite computations above.
 
 \section{Remarks}
 
-The interval $[0.22862,\,0.404961]$ still contains the Monte Carlo value $0.2548$ with
-room on both sides. The upper bound is further from it. Larger blocks help, but slowly:
-the gain from $b=10$ to $b=11$ is about $0.005$, and the number of set partitions grows
-quickly. Exploratory computations with larger blocks and a refined route suggest that the
-method can reach somewhat below $0.39$; we do not claim such a bound here. The same method
-applies to other $\sigma\in(0,1)$, with the step parameter in $(\sigma/2,1/2)$ in place of
-$(1/4,1/2)$; we have not computed those cases.
+The interval $[0.229026,\,0.3932]$ contains the Monte Carlo estimate $0.2548$.
+The greater remaining gap is on the upper side. From $b=11$ to $b=13$ the number
+of partitions grows from $678{,}570$ to $27{,}644{,}437$. Using the incoming step
+to select a table changes the moments needed from each partition while keeping
+the matrix dimension at $2^b-1$. The same block criterion extends to other
+$\sigma\in(0,1)$ by thinning $C d^{-1-\sigma}$ analogously and taking
+$\sigma/2<\alpha<1/2$ so that the bridge sums converge.
 
 \section*{Data availability}
-{\sloppy
-The ancillary files contain the certificates for $b=8,10,11$ (JSON, the last compressed with
-\texttt{xz}), the exact verifiers and the independent floating-point check
-\texttt{recheck\_reweighted.py}; for Theorem~\ref{thm:lower}, \texttt{recheck\_geodesic.py} (spectral radius in floating
-point) and \texttt{certify\_geodesic.py} (the exact row check). The file \texttt{README.txt} gives the commands. The
-SHA-256 of the uncompressed $b=11$ certificate is
-\begin{center}\small\texttt{7c48cb952719bf97e7924419b72e5cca}\\
-\texttt{1458204488ee3a7f580122dc7f6bf435}.\end{center}\par}
+Both verifiers are in \texttt{anc/}. The check for Theorem~\ref{thm:main}
+uses \texttt{incoming/verify.py}, which reads \texttt{b13.json} and compiles
+\texttt{kernel.cpp}. The program \texttt{verify\_geodesic\_16.py} generates
+the vector for Theorem~\ref{thm:lower} and verifies every row.
+The file \texttt{README.txt} gives commands for these checks, the alternative
+direct check and the certificates in Table~\ref{tab:cert}. The Lean development
+is separate from these files. The SHA-256 digest of \texttt{b13.json} is
+\begin{center}\small\texttt{a858691f3d968217a328838cf2c717d4}\\
+\texttt{2b293c6727c25341bd61b82b64bcc188}.\end{center}
 
 \begin{thebibliography}{9}
 
 \bibitem{Amit} G.~Amit, \emph{Explicit upper bounds on the threshold of one-dimensional
-long-range percolation}, arXiv:2610.11872, 2026.
+long-range percolation}, \href{https://arxiv.org/abs/2610.11872}{arXiv:2610.11872}, 2026.
 
-\bibitem{Eriksson} L.~Eriksson, preprint, December 2026, AIRR; code at
-\texttt{github.com/lluiseriksson/}\allowbreak\texttt{percolation-geodesic-fiber-bounds}.
+\bibitem{Eriksson} L.~Eriksson, AIRR preprint, December 2026.
+\href{https://github.com/lluiseriksson/percolation-geodesic-fiber-bounds}{\texttt{percolation-geodesic-fiber-bounds} (GitHub)}.
 
 \bibitem{Gori} G.~Gori, M.~Michelangeli, N.~Defenu and A.~Trombettoni, Phys.\ Rev.\ E
 \textbf{96} (2017), 012108.

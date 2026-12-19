@@ -56,7 +56,7 @@ def step(st, j, C, R):
             best = c
     return canon((new_incs, best)), w
 
-def main(C, R=12):
+def main(C, R=16):
     empty = ((), None)
     index = {empty: 0}
     order = [empty]
@@ -97,5 +97,5 @@ def main(C, R=12):
 
 if __name__ == "__main__":
     C = float(Fraction(sys.argv[1]))
-    R = int(sys.argv[2]) if len(sys.argv) > 2 else 12
+    R = int(sys.argv[2]) if len(sys.argv) > 2 else 16
     main(C, R)

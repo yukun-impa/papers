@@ -7,7 +7,7 @@ files needed to check its proofs or computations.
 |---|---|---|
 | December 2026 | [Cyclic Ramsey numbers of nested matchings and monotone paths](cyclic-ramsey-nested-matchings/main.pdf) | [`cyclic-ramsey-nested-matchings/`](cyclic-ramsey-nested-matchings/) |
 | December 2026 | [Exact matrix product factorizations of Latin square graphs](latin-square-graph-factorization/main.pdf) | [`latin-square-graph-factorization/`](latin-square-graph-factorization/) |
-| December 2026 | Improved bounds on the threshold of one-dimensional long-range percolation at σ = 1/2 | [`long-range-percolation-sigma-half/`](long-range-percolation-sigma-half/) |
+| December 2026 | [Improved bounds on the threshold of one-dimensional long-range percolation at σ = 1/2](long-range-percolation-sigma-half/main.pdf) | [`long-range-percolation-sigma-half/`](long-range-percolation-sigma-half/) |
 
 These are preprints and have not been peer reviewed.
 

@@ -1,57 +1,57 @@
-# Bounds on the threshold of one-dimensional long-range percolation at σ = 1/2
+# Improved bounds on the threshold of one-dimensional long-range percolation at σ = 1/2
 
-Yukun Zhao, December 2026. Contact: zhaoyukun1999@gmail.com
+Yukun Zhao · December 2026 · zhaoyukun1999@gmail.com
 
-This folder holds the paper *Improved bounds on the threshold of one-dimensional
-long-range percolation at σ = 1/2* (`main.pdf`, source `main.tex`) and the files needed
-to check its computations (`anc/`).
+[Read the paper](main.pdf) · [LaTeX source](main.tex) · [Verification guide](anc/README.txt)
 
-## Results
+For independent bonds on the integers, two sites at distance r are joined with
+probability C r^(-3/2). We prove that the critical amplitude satisfies
 
-Bond percolation on the integers, where sites at distance r are joined with probability
-C r^(-3/2), independently. Let C_c be the critical value of C.
+**0.229026 ≤ C_c ≤ 0.3932.**
 
-- **Upper bound:** C_c ≤ 0.404961, i.e. there is an infinite cluster with positive
-  probability at C = 0.404961. The previous explicit bound was 0.5501 (Amit, arXiv:2610.11872).
-  The proof is a reweighted block version of a second-moment argument, finished by an exact
-  finite certificate at block size 11.
-- **Lower bound:** C_c ≥ 0.22862, i.e. no infinite cluster for C ≤ 0.22862. Schulman's
-  classical bound is 1/(2ζ(3/2)) ≈ 0.1913. The proof bounds the expected number of shortest
-  open paths with a finite-memory transfer matrix (161,109 states), finished by an exact
-  positive-vector certificate.
-- **Machine-checked bound:** C_c ≤ 11/25, with a proof checked in the Lean proof assistant
-  (described in Section 6 of the paper).
+- At **C = 0.3932** the origin belongs to an infinite cluster with positive
+  probability. The second-moment proof uses blocks of 13 sites. The component
+  weights depend on the internal partition and on whether the incoming step
+  crosses one block or more. The verifier checks 27,644,437 partitions and
+  all 8,191 rows of the transfer matrix.
+- For **C ≤ 0.229026** the origin's cluster is almost surely finite. We count
+  shortest open paths, using a memory of previous vertices to rule out
+  shortcuts. The radius-16 check covers 299,549 states after reflection.
 
-For comparison, Monte Carlo simulation (Gori et al., 2017) puts C_c near 0.2548.
+For comparison, [Amit (2026), Table 1](https://arxiv.org/html/2610.11872v2#S2.T1)
+gives an upper bound of 0.5501. Gori et al. (2017) estimate C_c near 0.2548
+by Monte Carlo simulation.
 
-## Checking the computations
+## Reproduce both bounds
 
-Requirements: Python 3 with numpy, scipy and mpmath; a C compiler for the b = 11 kernel.
-All commands run from `anc/`. `anc/README.txt` lists the expected output.
+Use Python 3.10 or newer. The upper check also needs `g++` with C++17 and
+`unsigned __int128` support. Both commands use the Python standard library.
+Run from this folder.
 
-| What | Command | Time |
-|---|---|---|
-| Upper bound, b = 8 (exact) | `python3 -I exact-verifier/reweighted_selection.py verify reweighted-selection-b8-04230.json` | seconds |
-| Upper bound, b = 10 (exact) | `python3 -I exact-verifier/reweighted_selection.py verify reweighted-selection-b10-04101.json` | ~9 min |
-| Upper bound, b = 11 (exact, headline) | `cd exact-verifier/checker && python3 -E -s -B check.py ../../reweighted-selection-b11-0404961.json.xz` | ~3 min, 4 cores |
-| Upper bound, floating-point recheck | `python3 recheck_reweighted.py reweighted-selection-b11-0404961.json.xz 1024` | minutes |
-| Lower bound (exact) | `python3 certify_geodesic.py 22862/100000 12` | ~1 min |
-| Lower bound, floating-point spectral radius | `python3 recheck_geodesic.py 0.22862 12` | ~1 min |
+```sh
+python3 -I -B anc/incoming/verify.py
+python3 -I -B anc/verify_geodesic_16.py
+```
 
-The exact checks pass with contraction ratios ≤ 0.999989967031 (b = 11) and
-≤ 0.999880920777 (lower bound). Both fail, as they should, just above the stated values
-(0.4229 for b = 8 run at a lower C, 0.2287 for the lower bound).
+The upper check gives a maximum row ratio of at most **0.999878496843**.
+The lower check gives a ratio of at most
+**57249871514735823 / 57250000000000000**. Each is strictly below one.
 
-SHA-256 of the uncompressed b = 11 certificate:
-`7c48cb952719bf97e7924419b72e5cca1458204488ee3a7f580122dc7f6bf435`
+The [verification guide](anc/README.txt) also describes a second exact check
+directly at 0.229026, the single-table certificates in Table 1, and optional
+numerical comparisons. The earlier 11-site certificate gives 0.404961.
 
 ## Status
 
-This is a preprint. It has not been peer reviewed. AI tools were used to search for the
-certificates, to help develop the proofs and the Lean formalization, and to help draft the
-paper; the author takes responsibility for the content.
+This is a preprint and has not been peer reviewed. The two bounds above rely
+on the proofs in Sections 2–5 and reproducible integer computations. Section 6
+reports a separate proof of the weaker upper bound C_c ≤ 11/25 in Lean 4.
+The Lean development is outside this folder.
+
+AI tools were used to search for the certificates, help develop the proofs and
+Lean formalization, and help draft the paper. The author takes responsibility
+for the content.
 
 ## License
 
-Copyright © 2026 Yukun Zhao. Licensed under CC BY 4.0; see [`LICENSE`](../LICENSE) at the
-repository root.
+Copyright © 2026 Yukun Zhao. Licensed under [CC BY 4.0](../LICENSE).
