@@ -104,8 +104,11 @@ def main(C, R):
         ratio = Fraction(lhs, S * vi[k])
         if ratio > worst:
             worst = ratio
-    print(f"C={C} radius={R} states={n} exact max row ratio <= {float(worst):.12f} "
+    q = math.ceil(worst * 10**12)
+    print(f"C={C} radius={R} states={n} max row ratio <= {q // 10**12}.{q % 10**12:012d} "
           f"({'PASS' if worst < 1 else 'FAIL'})")
+    if worst >= 1:
+        raise SystemExit(1)
 
 if __name__ == "__main__":
-    main(Fraction(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 12)
+    main(Fraction(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 16)
