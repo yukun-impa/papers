@@ -1,0 +1,238 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Two-value summands in two infinite families of generalized Schur numbers}
+\author{Yukun Zhao}
+\address{Independent researcher}
+\email{zhaoyukun1999@gmail.com}
+\date{December 29, 2026}
+\begin{document}
+\begin{abstract}
+Let $S_{\leq 2}(3;4,b,u)$ denote the least board length forcing a
+monochromatic solution to the colour-dependent sum equations with
+$3,b-1,u-1$ summands, respectively, subject to the extra requirement
+that the summands take at most two distinct values. We establish
+$S_{\leq 2}(3;4,b,u)=(3b-1)u-1$ for $b\in\{4,6\}$ and $u\geq b$.
+Thus the two unrestricted thresholds previously established by Yong
+remain unchanged under the support restriction. The proof reduces the
+upper bounds to five finite propositional refutations, two of which
+cover unbounded parameter ranges by affine substitution. All certificates
+and their reductions are checked in the Lean kernel.
+\end{abstract}
+\maketitle
+
+\section{Statement and context}
+For $h\geq 2$, an $h$-sum is a list of positive integers
+$x_1,\ldots,x_h$ with target $t=\sum_i x_i$. Repetitions are
+allowed. A monochromatic sum in a colouring $f:[1,n]\to\{0,1,2\}$
+means $t$ and every $x_i$ lie on the board and share a colour.
+The support of the summands is $\{x_1,\ldots,x_h\}$; the target
+is not counted in this support.
+
+Define $S_{\leq 2}(3;4,b,u)$ as the smallest $n$ for which every
+such colouring contains a monochromatic sum in colour $0$, $1$ or
+$2$ with $3$, $b-1$ or $u-1$ summands respectively, and with summand
+support of cardinality at most two. Without the support condition
+this is the generalized Schur number $S(3;4,b,u)$.
+
+\begin{theorem}\label{main}
+For $b\in\{4,6\}$ and integers $u\geq b$, the exact threshold is
+\[
+ S_{\leq 2}(3;4,b,u)=(3b-1)u-1.
+\]
+Equivalently, the forcing property holds on $[1,n]$ if and only if
+$n\geq (3b-1)u-1$, including $n=0$.
+\end{theorem}
+
+Ahmed and Schaal conjectured the unrestricted formula
+$S(3;s,b,u)=sbu-bu-u-1$ for $4\leq s\leq b\leq u$
+\cite{AS}. Their Theorem 2.11 gives the relevant lower bounds;
+see also Song and Mao \cite{SM}. Yong's preprint \cite{Yong},
+Theorem 1.2, establishes the unrestricted equalities for
+$(s,b)=(4,4),(4,6)$, among other cases. Our contribution is
+the stronger upper-bound assertion with restricted summand support,
+rather than the numerical unrestricted thresholds.
+The boundary $b=u=4$ also follows from Chang, De Loera and Wesley's
+three-colour Rado number for $x-y=2z$ \cite{CDW}: write $x=y+z+z$.
+Gaiser's restricted generalized Schur numbers \cite{Gaiser} concern
+a common arity and exactly a prescribed number of distinct values.
+The restriction here is at most two summand values and the arity depends on
+the winning colour. We do not claim priority beyond the available
+literature comparison.
+
+\section{Lower bounds}
+Set $M=u-1$ and $L=3b-1$. On $[1,L(M+1)-2]$, use
+the following three-colouring. The initial block $[1,L-1]$ has
+colour word $00\,1^{L-5}\,00$. The middle block
+$[L,LM-1]$ has colour $2$, and the final block
+$[LM,LM+L-2]$ repeats the initial word.
+For $b=4$ we have $L=11$, and for $b=6$ we have $L=17$.
+This is the standard extremal construction in these cases.
+There are no colour-$2$ sums of $M$ summands: each summand is
+at least $L$, but the largest colour-$2$ target is $LM-1$.
+
+The low colour-$0$ intervals are $[1,2]$ and $[L-2,L-1]$,
+and the high colour-$0$ intervals are their translates by
+$LM-1$. A sum of three low colour-$0$ values is either in $[3,6]$,
+at least $L$ if it contains one value from the second interval,
+and at most $3(L-1)<LM$ (as $M\geq 3$).
+A sum containing a high colour-$0$ value and two low ones
+cannot hit a high colour-$0$ interval: if the high summand is
+in the first high interval and both low summands are in $[1,2]$,
+the resulting value lies between $LM+2$ and $LM+5$; otherwise
+it exceeds the board. Two high summands likewise exceed the board.
+
+The low colour-$1$ interval is $[3,L-3]$ and the high one is
+$[LM+2,LM+L-4]$. Its required arity is $b-1$, so the smallest
+all-low sum is $3(b-1)=L-2$, above the low interval.
+Its largest is $(b-1)(L-3)$, strictly below $LM+2$ since
+$M\geq b-1$. A sum containing a high value is at least
+$LM+2+3(b-2)=LM+L-3$, above the high interval.
+These arguments exclude even unrestricted sums. Restriction of this
+colouring proves the lower bound on all shorter boards.
+The accompanying Lean development checks these inequalities for
+both values of $b$ and for arbitrary lists.
+
+\section{Uniform finite reductions}
+We now prove the upper bounds using checked finite certificates.
+Let $N_b(M)=LM+L-1$. The wanted colour arities are
+$h_0=3$, $h_1=b-1$, $h_2=M$.
+Every sum of length $h\geq 2$ with support at most two can be
+written
+\begin{equation}\label{two}
+ (h-r)a+rd=t,\qquad 1\leq r<h.
+\end{equation}
+Allowing $a=d$ includes the one-value case. Conversely, (\ref{two})
+gives an allowed list consisting of $h-r$ copies of $a$ and
+$r$ copies of $d$.
+
+A formal site represents a positive board value. For each site $i$
+and colour $c$ introduce a Boolean variable $P_{i,c}$. Use
+coverage clauses
+\[
+ P_{i,0}\lor P_{i,1}\lor P_{i,2}
+\]
+and negative clauses
+\[
+ \neg P_{i,c}\lor\neg P_{j,c}\lor\neg P_{k,c}
+\]
+whenever the values at $i,j,k$ satisfy (\ref{two}) with
+$h=h_c$. Identical literals may be merged. These are necessary
+conditions for an avoiding colouring, with no need for
+at-most-one-colour clauses. We may also keep a strict subset of the
+valid negative clauses: unsatisfiability of the relaxation suffices.
+
+For the unbounded cases write $M=m+X$ with $X\geq0$ and replace
+sites by affine functions $a(X)=a_0+a_1X$. For constant arities,
+a negative clause is valid whenever the constant and linear coefficients
+of (\ref{two}) agree. For colour 2 the arity is $m+X$.
+We require $a_1=0$ for the value whose multiplicity grows with $X$.
+The identity then follows from
+\[
+ t_0=(m-r)a_0+rd_0,\qquad
+ t_1=r d_1+a_0.
+\]
+Equivalently the general linear coefficient is
+$(m-r)a_1+rd_1+a_0$, with $a_1=0$.
+These tests and $0<r<m$ ensure the intended solution for
+every $X\geq0$. We check the site bounds directly:
+$1\leq a_0\leq N_b(m)$ and $0\leq a_1\leq L$.
+Distinct formal sites may coincide at a parameter value.
+Any board colouring pulls back to a consistent assignment on those
+sites, hence allowing independent colours on coincident sites
+is again a relaxation. An unsatisfiable affine system therefore
+proves the claimed bound simultaneously at every parameter value.
+
+\section{The checked refutations}
+There are five cases; the finite systems are recorded in
+Table~\ref{certs}. The affine $(4,4)$ template consists of
+constants $1,\ldots,22$ together with sites $k(4+X)+d$
+for $1\leq k\leq11$, $-7\leq d\leq13$, retained when
+$1\leq4k+d\leq54$.
+The affine $(4,6)$ template consists of constants
+$1,\ldots,50$ and sites $k(7+X)+d$ with $1\leq k\leq17$,
+$-20\leq d\leq20$ and $1\leq7k+d\leq135$;
+the certificate uses an embedded subset of 537 of its 722 sites.
+The fixed cases use constant sites in the entire threshold board.
+For $(4,6)$ at $M=5,6$ the certificates even use capped
+multiplicities for colour 2 ($r\leq2,4$ respectively); these
+are admissible under the unrestricted two-value condition.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$b$ & $M$ & Sites used & Inputs & RUP steps & Total rows\\
+\midrule
+4 & $3$ & 43 & 778 & 527 & 1305\\
+4 & $4+X$ & 246 & 10047 & 13515 & 23562\\
+6 & $5$ & 101 & 2121 & 888 & 3009\\
+6 & $6$ & 118 & 2221 & 863 & 3084\\
+6 & $7+X$ & 537 & 22868 & 16906 & 39774\\
+\bottomrule
+\end{tabular}
+\caption{Five finite certificates. Inputs count checked constructor rows,
+not necessarily distinct propositional clauses.}
+\label{certs}
+\end{table}
+
+Each certificate is a sequence of input clauses and reverse unit
+propagation (RUP) steps. To validate a derived clause $C$, the checker
+assumes the negations of its literals and follows supplied hints to
+propagate units in previously validated clauses. Reaching a contradiction
+establishes that the earlier clauses imply $C$. By induction, every
+validated derived clause holds in every model of the input clauses.
+The last clause is empty in each certificate. The inference rule,
+clause encodings, site and coefficient checks, and all five finite
+replays are justified in Lean, including the negative controls for
+corrupted traces. Thus the hypothesized avoiding colouring is impossible.
+
+The two cases for $b=4$ cover all $M\geq3$, and the three cases
+for $b=6$ cover all $M\geq5$. By the pullback argument, every colouring
+at $N_b(M)$ has a two-value witness. Restricting longer boards to that
+initial segment and combining with the lower bounds proves
+Theorem~\ref{main}.
+
+\section{Reproduction and scope}
+The complete transitive import closure (19 modules, only Lean's
+built-in libraries) is included under \texttt{anc/}.
+The pinned compiler is Lean 4.37.0-rc2.
+Run \texttt{sh anc/check.sh} from the paper directory.
+The top-level declaration is
+\texttt{AutoMath.SchurTwoFamilies.schur\_two\_iff}.
+It has the standard axiom dependencies \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}; no additional
+axioms or admitted proofs are used. The independent verification
+also checked all five tables by a separate parser and replay of
+the propagation steps. This is a computer-assisted proof, not a
+claim of a short purely human proof. It does not address other $b$,
+exactly two distinct summands, or prescribed multiplicities.
+It also does not assert that every unrestricted witness can be
+converted within its colour.
+
+\section*{AI assistance}
+AI systems developed the mathematical reductions and certificates,
+wrote and checked the Lean proofs, surveyed related work, and assisted
+in the preparation of this preprint. The independent model review
+is not external human peer review. The author makes the artifacts
+available for independent checking and welcomes corrections.
+
+\begin{thebibliography}{9}
+\bibitem{AS} T. Ahmed and D. J. Schaal, \emph{On generalized Schur numbers},
+2015. \href{https://tanbir.github.io/files/preprints/ahmed_schaal_gen_schur.pdf}{Author's preprint}, Theorem 2.11.
+\bibitem{CDW} Y. Chang, J. A. De Loera and W. J. Wesley,
+\emph{Rado numbers and SAT computations}, ISSAC 2022, 333--342.
+\href{https://arxiv.org/abs/2210.03262}{arXiv:2210.03262}.
+\bibitem{SM} Y. Song and Y. Mao, \emph{On two conjectures for generalized
+off-diagonal Schur numbers}, 2026.
+\href{https://arxiv.org/abs/2604.11030}{arXiv:2604.11030}.
+\bibitem{Gaiser} C. Gaiser, \emph{Restricted generalized Schur numbers},
+2026. \href{https://arxiv.org/abs/2608.08789}{arXiv:2608.08789}.
+\bibitem{Yong} J. Yong, \emph{Four infinite families of the Ahmed--Schaal
+conjecture on generalized Schur numbers}, preprint, 2026.
+\href{https://github.com/jerryj6/book-ramsey-schur/blob/074c6b5778b2b3901baba4551ae01e837e656887/paper/Schur_AhmedSchaal.tex}{Pinned source}, Theorem 1.2.
+\end{thebibliography}
+\end{document}
