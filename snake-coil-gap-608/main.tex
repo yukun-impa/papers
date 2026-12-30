@@ -1,0 +1,305 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{A sharper constant-density gap for snakes and coils in the hypercube}
+\author{Yukun Zhao}
+\address{Independent researcher}
+\email{zhaoyukun1999@gmail.com}
+\date{December 30, 2026}
+\begin{document}
+\begin{abstract}
+For an induced path or cycle of $z$ vertices in the binary $n$-cube,
+$n\ge 2$, we prove
+\[
+ nz+1216(n-1)z\le 608n2^n+10n.
+\]
+In particular, if $P_n$ and $S_n$ are the maximum vertex counts of
+induced paths and cycles, respectively, then
+$\limsup_{n\to\infty}\max(P_n,S_n)/2^{n-1}\le1216/1217$.
+This sharpens the constant $5472/5473$ of Byrnes, Harley and Spinu
+using their window and return-arm strategy. The gap from one increases
+by a factor of about $4.50$. The finite inequality is formalized in
+Lean~4 with a self-contained, core-library proof.
+\end{abstract}
+\maketitle
+
+\section{Result and scope}
+Write $Q_n$ for the graph on $\{0,1\}^n$ with edges between words
+differing in a single coordinate. A snake is an induced path, and a coil
+is an induced cycle. We count vertices, not edges. In the list convention
+a cycle does not repeat the first vertex at the end. Let $P_n$ and $S_n$
+be the maximum respective sizes.
+
+\begin{theorem}\label{thm:main}
+For each $n\ge2$, every snake or coil with $z$ vertices satisfies
+\begin{equation}\label{eq:main}
+[n+1216(n-1)]z\le608n2^n+10n.
+\end{equation}
+\end{theorem}
+
+\begin{corollary}
+\[
+\limsup_{n\to\infty}\frac{\max(P_n,S_n)}{2^{n-1}}
+\le \frac{1216}{1217}.
+\]
+\end{corollary}
+\begin{proof}
+Set $N=2^{n-1}$ in \eqref{eq:main}. The positive denominator gives
+\[
+\frac{z}{N}\le
+\frac{1+10/(1216N)}{1-1/n+1/1216}.
+\]
+Apply this to both maxima and take the upper limit.
+\end{proof}
+
+Byrnes, Harley and Spinu~\cite{BHSgap} proved a constant-density
+gap below half the cube, using $2736$ in place of $608$ in
+\eqref{eq:main} and $5472$ in place of $1216$. In the normalization by
+$2^{n-1}$, their gap is $1/5473$ and ours is $1/1217$. Thus the
+ratio of the two guaranteed gaps is $5473/1217\approx4.497$;
+this is not a factor-of-four decrease in the length bound itself.
+The new finite inequality goes strictly below half the cube at
+$n=1217$, instead of $n=5473$ for their formula. The distinct
+dimension-dependent bounds in~\cite{BHSLP} can be better at finite
+$n$. We do not claim optimality in every dimension.
+
+\section{Direction selection and windows}
+Let $S$ denote the vertex set of the snake or coil, so $|S|=z$.
+For a coordinate $i$ let $v^i$ denote the word obtained by flipping
+that coordinate. Define
+\[
+T_i=\{v\notin S:v^i\notin S\}.
+\]
+Counting directed edges by their endpoints yields
+$\sum_i|T_i|=n2^n-2nz+\sigma$, where $\sigma$ is the
+sum of degrees inside $S$. Since $\sigma\le2z$, take a coordinate
+minimizing $|T_i|$. Write $T=T_i$, $t=|T|$ and
+$Z=Q_n\setminus(S\cup T)$. Then
+\begin{equation}\label{eq:tdir}
+nt+2nz\le n2^n+2z.
+\end{equation}
+The flip $v\mapsto v^i$ sends $Z$ into $S$ and preserves adjacency,
+so $Z$ also has induced maximum degree at most two.
+
+Use the order of the path or cycle to form windows of ten consecutive
+vertices with eight interior positions. The number $M$ of starts is
+$\max(z-9,0)$ for a path, and $z$ for a cycle of length at least ten
+(otherwise zero). In all cases $z\le M+9$. A window has ten
+distinct vertices and each interior vertex has just its two
+consecutive neighbours in $S$. Its first and last vertices may be
+adjacent; this permits the ten-cycle without a special exception.
+
+\section{Two covering bounds}
+The following counting argument uses square exchanges in the cube,
+as in~\cite{BHSgap}, but changes the relative weights and the
+treatment of transition types. We give the quantitative reductions;
+the accompanying Lean modules verify the covers, their geometric
+hypotheses, and all finite counting steps.
+
+\subsection{The weighted first cover}
+Join an $S$-vertex to a $Z$-vertex if they have a common neighbour
+in $T$. A capacitated bipartite matching uses each left vertex at most
+once and each right vertex at most sixteen times. If $m$ is its maximum
+size, the capacitated matching/cover identity supplies a cover $D$ with
+\[
+d_S+16d_Z\le m,\qquad d_S=|D\cap S|,\quad d_Z=|D\cap Z|.
+\]
+This is the weighted cover established in \texttt{SnakeFirstCover}.
+We bound $m$ by $42t$.
+
+Assign $B=5nt+1$ units to every matched occurrence on each side;
+initially send both endpoints of each pair to a common site in $T$.
+Redistribute integer mass along the incidence edges subject to the
+endpoint totals and equal load on the two sides at each site.
+Let that common load be $L$. In the feasible arrays minimize the sum
+of squared entries, weighting the $S$-entries by four and the
+$Z$-entries by one. The per-entry caps are $B$ and $16B$,
+respectively.
+
+Two positive entries $r,s$ meeting at a site determine the opposite
+square corner. If that corner belongs to $T$, moving one unit on both
+sides to the corner, where their previous entries are $u,v$, preserves
+feasibility. Minimality gives
+\[
+4r+s\le4u+v+5,
+\qquad 4rs\le16ru+sv+6.
+\]
+For the second inequality, if $4r\le v$ it is immediate; otherwise
+$k=4r-v>0$ satisfies $s+k\le4u+5$ and
+$ks\le4ku+6$, using the integral bound $k(5-k)\le6$.
+
+For the exceptional corners in $S$ or $Z$, the flip geometry and
+induced degree bound allow at most two exceptions per appropriate
+row or column. The corresponding charges, per unit of mass, are
+$128B$ and $8B$. The other entries contribute at most $16B$ on each
+side by the incidence caps; the additive rounding cost is at most
+$6n$ per unit. (The row and column estimates are proved separately
+in \texttt{SnakeFirstLoad}.)
+Summing the products of entries at a site therefore gives
+\[
+4L^2\le(168B+6n)L,\qquad 4L\le168B+6n.
+\]
+As $\sum_{x\in T}L_x=mB$, this yields
+$4mB\le168tB+6nt$. Since $6nt<4B$,
+integrality forces $m\le42t$. Consequently
+\begin{equation}\label{eq:first}
+10d_S+160d_Z\le420t.
+\end{equation}
+
+\subsection{A second cover for transition types}
+Put $K=T\cup(D\cap Z)$ and $k=|K|=t+d_Z$.
+Call an $S$-vertex eligible if it has degree two in $S$ and its closed
+neighbourhood in $S$ avoids $D$. The type of an eligible vertex is its
+unordered pair of incident coordinate directions.
+
+Consider disjoint pairs of eligible vertices of unlike types that
+have a common neighbour in $K$. The opposite square corner belongs
+to $K$ except for forbidden coordinate directions: those arising from
+the incident edges of a vertex and the incident edges of its two
+neighbours. At most four directions are forbidden at each vertex.
+The exact local statement is checked in \texttt{SnakeSecondCover};
+it uses eligibility, rather than assuming types are already uniform.
+
+Let the disjoint family have $p$ pairs and assign $B'=4nk+1$
+units to each endpoint. Initially send both endpoints to the same
+site, and consider feasible distributions with total site load $2L$
+and total load of each type at most $L$ at that site. Minimize the
+sum of squared entries. When a type has load $L$, make comparisons
+across that type; otherwise compare all unlike types. Each row sees
+at least $L$ compared mass. If two types are tight, they exhaust the
+mass. Thus every compared positive pair can send one unit to the
+opposite corner in $K$ whenever the direction is allowed, without
+violating the type caps.
+
+For compared entries $r,s$ and receiving entries $u,v$, minimality
+gives $r+s\le u+v+2$, hence
+$rs\le ru+sv+r+s$. The forbidden directions cost at most
+$4B'$ per unit of mass; opposite loads cost at most $B'$, and the
+rounding terms cost at most $n$. The ordered comparison sum gives
+\[
+2L^2\le2(5B'+n)2L.
+\]
+In particular $L\le10B'+4n$, also when $L=0$.
+The total of the site half-loads is $pB'$; summing the last estimate
+and using $4nk<B'$ gives $p\le10k$.
+
+Take a maximum such disjoint family and remove its endpoints, forming
+a set $R$ of at most $20k$ eligible vertices. No two remaining
+eligible vertices meeting at a site in $K$ have different types,
+since otherwise the disjoint family could be extended. Thus
+\begin{equation}\label{eq:second}
+|R|\le20(t+d_Z).
+\end{equation}
+
+\section{Counting the surviving windows}
+A window is intact if all ten positions avoid $D\cap S$ and its eight
+interior positions avoid $R$. All interior vertices of an intact
+window are eligible. Use the translated-return-arm construction
+of~\cite[Appendix A]{BHSgap}: a three-leaf star of possible translates
+cannot lie entirely in the degree-two set $Z$. It yields an arm
+beginning at a site $s\in T$ and returning to $S$ in one to three steps.
+The formal geometric construction in \texttt{SnakeWindow} allows the
+two endpoints of the window to be adjacent.
+
+For each $s$, the first direction $p$ of a return arm is one of
+at most two directions. If the first step still lies outside $S$,
+the first cover puts that vertex in $K$ and the surviving common type
+determines the next direction. For a fixed first direction, the
+degree-two bound at a common terminal vertex bounds the possible
+translation directions. When two three-edge arms have different
+last directions and different translations, the square-corner
+and forbidden-direction argument forces each translation to be the
+last direction of the other. A third distinct translation is
+impossible. The case analysis in \texttt{SnakeReturnArm} proves that
+there are at most two translation directions $\nu$ for each $(s,p)$.
+
+Assign each intact window one such arm. A key $(s,p,\nu,m)$,
+where $m\in\{1,\ldots,7\}$ is the position of the original first
+edge in the window, determines the window. Reversing the orientation
+at this position would force a repeated vertex at $m+2$; otherwise
+injectivity of the cyclic successor determines the starting point.
+The injection is checked in \texttt{SnakeWindow}. There are at most
+$2\cdot2\cdot7=28$ intact windows per site.
+
+A damaged window contains an element of $D\cap S$ at one of its ten
+positions, or an element of $R$ at one of its eight interior positions.
+For each fixed position a vertex determines at most one start.
+Equations \eqref{eq:first} and \eqref{eq:second} give
+\[
+\begin{aligned}
+M&\le28t+10d_S+8|R|\\
+ &\le28t+10d_S+160(t+d_Z)\\
+ &\le608t.
+\end{aligned}
+\]
+Since $z\le M+9$, we get $nz\le608nt+9n$. Substituting
+\eqref{eq:tdir} and replacing $9n$ by $10n$ proves
+Theorem~\ref{thm:main}.
+
+\section{Formal verification and reproducibility}
+The companion files encode a vertex as a function $\mathrm{Fin}(n)
+\to\mathrm{Bool}$ and adjacency as flipping one coordinate.
+The predicates for snakes and coils require a duplicate-free list and
+an equivalence between adjacency and consecutive indices (cyclically
+for coils). They therefore exclude all chords, not merely require
+that consecutive vertices be adjacent. The exact theorem is
+\begin{quote}\small\ttfamily
+SnakeGap608Core.snake\_coil\_608
+\end{quote}
+in \texttt{anc/AutoMath/SnakeGap608Core.lean}. It uses only $n\ge2$
+and the snake-or-coil predicate. It does not assume either cover
+or the intact-window bound: \texttt{SnakeGap608Core} instantiates
+the conditional assembly with the proved interfaces.
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Modules & Function in proof\\
+\midrule
+\texttt{SnakeFirstCover} & Capacitated matching and cover\\
+\texttt{SnakeFirstArray} & Feasible integer arrays and exchanges\\
+\texttt{SnakeFirstLoad}, \texttt{SnakeFirstGeometry} & First-cover charges and bound\\
+\texttt{SnakeSecondCover} & Type comparison and second cover\\
+\texttt{SnakeReturnArm}, \texttt{SnakeWindow} & Arm and window counts\\
+\texttt{SnakeAssembly}, \texttt{SnakeGap608Core} & Direction count and final theorem\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All nine modules are included at the checked revision. Reproduce with
+Lean 4.37.0-rc2, running \texttt{sh anc/check.sh}. The script builds
+from source in a fresh temporary cache, with no Mathlib dependency,
+and prints the finite theorem and its axiom dependencies:
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The source files are unchanged from the original checked revision;
+compiler deprecation and ordinary linter warnings can be emitted
+on rebuilding. The analytic corollary above is a separate elementary
+deduction, rather than a Lean statement about real-valued limits.
+
+\section*{Acknowledgements and disclosure}
+We credit Byrnes, Harley and Spinu for the original constant-density
+gap and the underlying window and return-arm strategy. The contribution
+here is the quantitative strengthening within that framework.
+AI systems were used to develop the proofs and Lean formalization,
+and to assist with review, literature searches and manuscript
+preparation. Independent model checks are not human peer review.
+The machine-checkable result is supplied so that its precise
+statement and dependencies can be inspected independently.
+The searches found no prior proof of the same quantitative sharpening,
+but cannot establish priority with certainty.
+
+\begin{thebibliography}{9}
+\bibitem{BHSgap} K. M. Byrnes, E. Harley, and F. Spinu,
+\emph{A constant-density gap for snakes and coils in the hypercube},
+arXiv:2612.22880v1, December 14, 2026.
+\href{https://arxiv.org/abs/2612.22880v1}{arXiv:2612.22880v1}.
+\bibitem{BHSLP} K. M. Byrnes, E. T. Harley, and F. Spinu,
+\emph{Linear programming upper bounds for the coil-in-the-box problem},
+arXiv:2610.36461v1, October 27, 2026.
+\href{https://arxiv.org/abs/2610.36461v1}{arXiv:2610.36461v1}.
+\end{thebibliography}
+\end{document}

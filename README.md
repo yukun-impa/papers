@@ -9,6 +9,7 @@ files needed to check its proofs or computations.
 | December 2026 | [Exact matrix product factorizations of Latin square graphs](latin-square-graph-factorization/main.pdf) | [`latin-square-graph-factorization/`](latin-square-graph-factorization/) |
 | December 2026 | [Improved bounds on the threshold of one-dimensional long-range percolation at σ = 1/2](long-range-percolation-sigma-half/main.pdf) | [`long-range-percolation-sigma-half/`](long-range-percolation-sigma-half/) |
 | December 2026 | [Two-value summands in two infinite families of generalized Schur numbers](schur-two-families/main.pdf) | [`schur-two-families/`](schur-two-families/) |
+| December 2026 | [A sharper constant-density gap for snakes and coils in the hypercube](snake-coil-gap-608/main.pdf) | [`snake-coil-gap-608/`](snake-coil-gap-608/) |
 
 These are preprints and have not been peer reviewed.
 
