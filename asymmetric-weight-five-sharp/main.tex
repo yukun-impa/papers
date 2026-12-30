@@ -1,0 +1,281 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\wt}{\operatorname{wt}}
+\title{Exact redundancy for Hamming-weight correction with five asymmetric errors}
+\author{Yukun Zhao}
+\address{Independent researcher}
+\email{zhaoyukun1999@gmail.com}
+\date{December 30, 2026}
+\begin{document}
+\begin{abstract}
+For systematic binary encoding that protects the Hamming weight of the
+message against fixed directional error budgets summing to five, we
+determine the minimum redundancy for every message length $k\ge4$:
+it is $11$ for $k=4,5$ and $12$ for $k\ge6$. A five-row forcing lemma
+for parity weights, obtained from pairwise and triple union bounds,
+rules out eleven parity bits at length six without restricting the
+encoder. An explicit eleven-bit table works through length five.
+The twelve-bit periodic construction of Hareesh and Rajan
+gives the matching upper bound for all larger lengths.
+The exact distance characterization is formalized in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Model and result}
+A systematic encoder sends each message support $x\subseteq[k]$ to
+the support $c(x)$ of the binary concatenation $(x,p(x))$, where
+$p(x)\subseteq[r]$ represents a disjoint block of parity coordinates.
+For two binary supports $u,v$, write
+\[
+ d_A(u,v)=\max\{|u\setminus v|,|v\setminus u|\}.
+\]
+Let $t_1,t_0$ be fixed nonnegative integers with $t_1+t_0=5$.
+The channel permits at most $t_1$ flips from one to zero and
+$t_0$ from zero to one, in the entire codeword.
+Two codeword error balls intersect precisely when
+$d_A(u,v)\le t_1+t_0$: each differing coordinate must be changed
+on one side, and the two directions can be allocated independently
+to their respective budgets. Thus Hamming-weight recovery is possible
+exactly when $d_A(c(x),c(y))\ge6$ for all messages of unequal
+Hamming weights. This is the criterion of
+Hareesh and Rajan~\cite[Lemmas 2--3 and Theorem 2]{HR}.
+Messages of equal weight have no separation constraint; the claim
+does not require a linear encoder, nor recovery of the entire message.
+
+\begin{theorem}\label{thm:exact}
+For integers $k\ge4$ and $r\ge0$, a parity map
+$p:2^{[k]}\to 2^{[r]}$ satisfying
+\begin{equation}\label{eq:dist}
+\max\bigl\{|x\setminus y|+|p(x)\setminus p(y)|,
+             |y\setminus x|+|p(y)\setminus p(x)|\bigr\}\ge6
+\end{equation}
+whenever $|x|\ne|y|$ exists if and only if
+\[
+ r\ge\begin{cases}11,& k=4,5,\\12,& k\ge6.\end{cases}
+\]
+\end{theorem}
+
+The refined Plotkin lower bound in \cite[Theorem 5]{HR} already
+implies $r\ge11$ for $k\ge4$ (its five-weight instance gives
+$\lceil64/6\rceil=11$). Example 7 of the same paper gives $r\le12$
+for every $k$. We supply an eleven-bit construction at lengths
+four and five and a proof excluding eleven bits at length six and
+beyond. The argument also gives an elementary proof of the
+eleven-bit lower bound. The exact small-length tables in
+\cite[Table V]{HR} do not include total budget five.
+
+\section{Necessary inequalities}
+Let $x_i=\{1,\ldots,i\}$ for $0\le i\le k$, and put
+$P_i=p(x_i)$, $w_i=|P_i|$ and $z_i=w_i+i$. No invariance of the
+map $p$ is assumed: these are its actual values on nested messages.
+For $i<j$ let
+\[
+ m_{ij}=\max(w_i,w_j+j-i)=\max(z_i,z_j)-i.
+\]
+Condition~\eqref{eq:dist} implies
+\begin{equation}\label{eq:int}
+ 6+|P_i\cap P_j|\le m_{ij}.
+\end{equation}
+Suppose $r\le R$. Combining~\eqref{eq:int} with
+$|P_i\cup P_j|\le R$ gives
+\begin{equation}\label{eq:pair}
+ 6\le m_{ij},\qquad
+ 6+w_i+w_j\le R+m_{ij}.
+\end{equation}
+For $i<j<\ell$, inclusion--exclusion and the nonnegative triple
+intersection give
+\begin{equation}\label{eq:triple}
+ 18+w_i+w_j+w_\ell\le
+ R+m_{ij}+m_{i\ell}+m_{j\ell}.
+\end{equation}
+Indeed, the sum of all three pairwise intersections is at least
+$w_i+w_j+w_\ell-R$, and~\eqref{eq:int} bounds that sum above
+by the three maxima minus $18$.
+
+Call~\eqref{eq:pair}--\eqref{eq:triple} the numerical tests at
+capacity $R$. They are necessary for every encoder, though
+we do not need them to be sufficient.
+
+\begin{lemma}\label{lem:forcing}
+If nonnegative integers $w_0,\ldots,w_k$ satisfy the numerical
+tests at $R=11$, then $w_s=6$ for every $s$ with $s+4\le k$.
+\end{lemma}
+\begin{proof}
+At capacity $11$, the pair tests are equivalent to
+\[
+ i+6\le\max(z_i,z_j),\qquad
+ \min(z_i,z_j)\le j+5.
+\]
+For any triple $i<j<\ell$, the triple test yields
+\[
+ \max(z_i,z_j,z_\ell)-\min(z_i,z_j,z_\ell)\ge7+i-\ell,
+\]
+because the sum of the pairwise maxima of three numbers minus
+their sum is their spread.
+
+Consider four indices $a<b<c<d$ whose totals are all at least $L$.
+At most one of the four totals can exceed $d+5$, by the pair
+test. Select three of the other totals at indices $i<j<\ell$.
+Their range lies in $[L,d+5]$ and $i\ge a$, $\ell\le d$,
+so the triple test implies
+\begin{equation}\label{eq:four}
+ L+a+2\le2d.
+\end{equation}
+
+If $w_s<6$, the pair test between $s$ and each later index forces
+all four totals $z_{s+1},\ldots,z_{s+4}$ to be at least $s+6$.
+Applying~\eqref{eq:four} gives $2s+9\le2s+8$, impossible.
+If $w_s>6$, then $z_s\ge s+7$ and the pair test on $s,s+1$
+forces $z_{s+1}\le s+6$. Now all totals at
+$s+2,s+3,s+4$ are at least $s+7$ by the first pair inequality.
+Use the four indices $s,s+2,s+3,s+4$ with $L=s+7$ in
+\eqref{eq:four}, again a contradiction. Hence $w_s=6$.
+\end{proof}
+
+\section{The lower bounds}
+For $k\ge4$, suppose first that $r\le10$. The actual parity weights
+satisfy the tests at both $R=10$ and $R=11$, so
+Lemma~\ref{lem:forcing} gives $w_0=6$. Adding a common parity
+coordinate to all rows increases each $w_i$ and each $m_{ij}$ by
+one, preserving the tests with $R$ increased by one. In particular
+the shifted weights satisfy the tests at capacity $11$.
+Lemma~\ref{lem:forcing} would give $w_0+1=6$, a contradiction.
+This proves $r\ge11$.
+
+For $k\ge6$, suppose $r\le11$. Apply the lemma with
+$s=0,1,2$. Then $w_0=w_1=w_2=6$, and the three maxima
+$m_{01},m_{02},m_{12}$ are $7,8,7$. The triple test gives
+\[
+ 36=18+6+6+6\le11+7+8+7=33,
+\]
+a contradiction. Hence $r\ge12$. Equivalently, impossibility at
+length six propagates to every larger length by restricting a
+systematic encoder to messages whose additional bits are all zero.
+
+\section{Constructions}
+A table of parity supports $P_0,\ldots,P_k$ satisfying
+\begin{equation}\label{eq:table}
+ \max\{|P_i\setminus P_j|,j-i+|P_j\setminus P_i|\}\ge6
+ \qquad(0\le i<j\le k)
+\end{equation}
+works by setting $p(x)=P_{|x|}$. Indeed for $|x|=i<j=|y|$,
+$|y\setminus x|=|x\setminus y|+j-i$, so both directed counts
+in~\eqref{eq:table} increase by $|x\setminus y|$.
+This also explains why using nested messages for necessity was valid.
+
+For $k=5$ take the eleven-bit masks in Table~\ref{tab:short}.
+The numbers encode parity supports in ordinary binary, with bit
+zero at the right. All fifteen pairs pass~\eqref{eq:table}.
+Restricting the table to rows $0$ through $4$ works for $k=4$.
+For clarity, the last column records the minimum over $j>i$ in
+the left-hand side of~\eqref{eq:table}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{crcc}
+\toprule
+$i$ & decimal mask & parity bits & minimum over $j>i$\\
+\midrule
+0 & 63   & \texttt{00000111111} & 6\\
+1 & 1985 & \texttt{11111000001} & 6\\
+2 & 0    & \texttt{00000000000} & 7\\
+3 & 2047 & \texttt{11111111111} & 6\\
+4 & 206  & \texttt{00011001110} & 6\\
+5 & 1840 & \texttt{11100110000} & --\\
+\bottomrule
+\end{tabular}
+\caption{Eleven parity bits for weights $0$ through $5$.}
+\label{tab:short}
+\end{table}
+
+For completeness, the twelve-bit construction from
+\cite[Construction 3 and Example 7]{HR} is periodic with period six.
+Its six masks, in residue order, are
+\[
+ \texttt{FDD},\ \texttt{802},\ \texttt{527},\
+ \texttt{0D8},\ \texttt{DF2},\ \texttt{26D}
+\]
+in hexadecimal. For distinct residues $a,b\in\{0,\ldots,5\}$,
+let $g(a,b)\in\{1,\ldots,5\}$ be the positive forward cyclic
+difference. The thirty ordered pairs of distinct residues satisfy
+\[
+ \max\{|P_a\setminus P_b|,g(a,b)+|P_b\setminus P_a|\}\ge6.
+\]
+For weights $i<j$ with distinct residues, their actual difference
+is at least the forward cyclic difference. For equal residues,
+$j-i\ge6$ suffices. Thus indexing these rows by weight modulo
+six proves~\eqref{eq:table} for arbitrary length.
+Zero-padding either parity table gives all larger redundancies.
+This completes the proof of Theorem~\ref{thm:exact}.
+
+\section{Verification, scope and related work}
+The ancillary Lean project contains the precise statement and the
+full equivalence in the declarations
+\begin{quote}
+\texttt{AutoMath.Statements.AsymmetricWeightFive}\\
+\texttt{AutoMath.AsymmetricWeightFive.solution}.
+\end{quote}
+It formalizes
+the nested-prefix argument, the numerical forcing lemma, the
+finite table tests by kernel reduction, their lift to arbitrary
+messages, and zero-padding. The pin is Lean 4.37.0-rc2 with the
+Mathlib revision specified by the included Lake manifest.
+The checked theorem uses only \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}.
+The independent Python script checks the tables and enumerates
+the necessary finite weight tests at the two critical lengths.
+Lean proves the distance characterization; it does not formalize
+a decoder or the channel interpretation. In particular, the result
+does not cover a channel allowing arbitrary mixtures of up to five
+flips without fixed directional caps, nor nonsystematic encoding
+or to error budgets other than five.
+
+Jung's recent notes~\cite{Jung1,Jung2} provide closed-form
+refinements of the Plotkin bound and further asymptotic bounds.
+In particular the formula stated in the abstract of~\cite{Jung2}
+at total budget five gives the constants $64,91,124$ for
+$M=5,6,7$, respectively; substituting in \cite[Theorem 5]{HR}
+gives eleven in all three cases.
+We have inspected the public abstracts and record metadata, but
+were unable to access the linked full texts or reproduction
+archives at the time of release. We therefore do not assert
+exhaustive priority over those notes; their finite-parameter
+implications, including the separate weight-bucket bound in
+\cite{Jung2}, remain to be compared in full. Our specific
+contribution relative to the accessible literature is the
+eleven-bit short table and the exclusion at length six.
+The twelve-bit table is explicitly credited to~\cite{HR}.
+
+\paragraph{Acknowledgment.}
+AI systems developed the arguments and formal proofs and assisted
+with independent checking and manuscript preparation. This is a
+preprint and has not been peer reviewed.
+
+\begin{thebibliography}{9}
+\bibitem{HR}
+Hareesh K. and B. Sundar Rajan,
+\emph{Function-Correcting Codes for Binary Asymmetric Channels},
+arXiv:2612.37558v1, 22 December 2026.
+\url{https://arxiv.org/abs/2612.37558v1}.
+
+\bibitem{Jung1}
+H. C. Jung,
+\emph{Exact Closed-Form Plotkin Lower Bound and Explicit Linear-Redundancy
+Construction for Asymmetric Hamming-Weight Function-Correcting Codes},
+version 1.0.2, December 2026.
+\url{https://doi.org/10.5281/zenodo.25614808}.
+Public abstract: \url{https://www.transoperability.com/research/1202/}.
+
+\bibitem{Jung2}
+H. C. Jung,
+\emph{Closed-Form Refined Plotkin Constants and a $4t-O(t^{2/3})$
+Asymmetric Lower Bound for Hamming-Weight Function-Correcting Codes},
+version 1.0.3, December 2026.
+\url{https://doi.org/10.5281/zenodo.25627971}.
+Public abstract: \url{https://www.transoperability.com/research/1219/}.
+\end{thebibliography}
+\end{document}

@@ -11,6 +11,7 @@ files needed to check its proofs or computations.
 | December 2026 | [Two-value summands in two infinite families of generalized Schur numbers](schur-two-families/main.pdf) | [`schur-two-families/`](schur-two-families/) |
 | December 2026 | [A sharper constant-density gap for snakes and coils in the hypercube](snake-coil-gap-608/main.pdf) | [`snake-coil-gap-608/`](snake-coil-gap-608/) |
 | December 2026 | [A certified lower bound of 0.33 for the entropy of maximal independent sets on the triangular lattice](triangular-strip-nine-lean-0-33/main.pdf) | [`triangular-strip-nine-lean-0-33/`](triangular-strip-nine-lean-0-33/) |
+| December 2026 | [Exact redundancy for Hamming-weight correction with five asymmetric errors](asymmetric-weight-five-sharp/main.pdf) | [`asymmetric-weight-five-sharp/`](asymmetric-weight-five-sharp/) |
 
 These are preprints and have not been peer reviewed.
 
