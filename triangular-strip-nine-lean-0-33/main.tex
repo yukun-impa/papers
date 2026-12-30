@@ -1,0 +1,372 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[letterpaper,margin=1.15in]{geometry}
+\emergencystretch=1em
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\MIS}{\operatorname{MIS}}
+\begin{document}
+\title[A lower bound for triangular-lattice entropy]{A certified lower bound of 0.33 for the entropy of maximal independent sets on the triangular lattice}
+\author{Yukun Zhao}
+\email{zhaoyukun1999@gmail.com}
+\date{December 30, 2026}
+\subjclass[2020]{05C69, 37B10, 82B20}
+\keywords{maximal independent sets, triangular lattice, entropy, transfer matrices, formal verification}
+\begin{abstract}
+Let $P(N)$ count the Boolean patterns on an $N\times N$ rhombus that extend to maximal independent sets of the triangular lattice. We establish that $P(N)^{10000}\geq 2^{3300N^2}$ for every integer $N\geq 10^{11}$. In particular the topological entropy is at least $0.33$ bits per lattice site, improving the lower endpoint $0.3233$ reported by Barg, Kashyap and Wang (arXiv:2602.18310v3, Proposition 4.4). The proof combines a certified weighted row transfer on strips of width nine, an iterated Cauchy--Schwarz inequality, a bound on weighted completion fibres and a packing of complete rectangular patches. The finite counting statement is verified in Lean 4, with a self-contained source package; the entropy conclusion follows by a separate elementary limit argument.
+\end{abstract}
+\maketitle
+
+\section{Statement and setting}
+
+Take the triangular lattice to have vertex set $\Z^2$ and edges of differences
+$\pm(1,0)$, $\pm(0,1)$, $\pm(1,1)$. Reflecting one coordinate changes the
+diagonal convention to $\pm(1,-1)$ without changing square-pattern counts.
+An independent set is maximal if and only if it dominates every vertex not
+in the set; we use this local characterization throughout. Put
+$Q_N=\{0,\ldots,N-1\}^2$ and let $P(N)$ be the number of different
+restrictions to $Q_N$ of independent dominating sets of the entire lattice.
+We count compatible restrictions, not merely maximal independent sets of
+the finite induced subgraph: a vacant boundary vertex can be dominated
+outside the window.
+
+\begin{theorem}\label{thm:finite}
+For each integer $N\geq 10^{11}$ there exist $K$ distinct compatible patterns
+on $Q_N$ such that
+\[
+ 2^{3300N^2}\leq K^{10000}.
+\]
+Consequently $P(N)^{10000}\geq 2^{3300N^2}$.
+\end{theorem}
+
+\begin{corollary}\label{cor:entropy}
+The topological entropy of the maximal hard-core system on the triangular
+lattice, in bits per site, satisfies
+\[
+ H_0\geq\frac{33}{100}.
+\]
+\end{corollary}
+
+The finite theorem is the mathematical interpretation of the declaration
+\texttt{main} in the nine-column strip module of the accompanying code.
+Its type quantifies an existential cutoff, then every $N$ above that
+cutoff, then a duplicate-free list of $N\times N$ Boolean patterns.
+The proof supplies $10^{11}$ as the cutoff. The arguments below describe
+the finite construction and the numerical constants; the attached
+Lean source establishes all finite combinatorial and arithmetic steps,
+including those involving the row-transfer data.
+
+Barg, Kashyap and Wang \cite{bkw} give $0.3233\leq H_0\leq0.3536$ in
+version 3, Proposition 4.4. Their lower bound packs independent
+$10\times132$ finite maximal configurations in separated blocks;
+we use the same broad packing principle, but obtain much larger patches
+through a different weighted transfer and completion argument.
+The upper bound is not addressed here.
+
+\section{Weighted strip transfer}
+
+It is convenient to use cell coordinates $(u,k)$ with $u,k\in\Z$,
+mapped to ordinary coordinates $(u,k+\lfloor u/2\rfloor)$. In these
+coordinates each edge changes each coordinate by at most one.
+Use strips with column spacing $d=8$; a strip includes both end columns,
+so it has width nine and height $n$. Neighboring strips share a boundary
+column (a seam). A valid strip configuration is supported on the strip,
+independent, and dominates its non-end columns. End columns need
+not yet be dominated. Adjacent configurations must agree on their
+shared end column.
+
+Give each boundary cell an end factor as follows: an uncovered vacancy
+has factor 15; an occupied end site whose deletion preserves interior
+domination has factor 8; all other end sites have factor 17. The
+weight of a strip is the product of its end factors, and the weight
+of a chain of strips is the product of the strip weights. The numerical
+identity
+\[
+ 8^2+15^2=17^2=289
+\]
+will control the multiplicity of completion.
+Write $A(\sigma,\tau)$ for the sum of strip weights with left and right
+boundary bit vectors $\sigma,\tau\in\{0,1\}^n$. The column spacing
+is even, which allows translation by eight columns and reflection
+interchanging ends, preserving the weight and strip validity.
+Thus $A$ is symmetric with nonnegative entries. Define $x_\sigma=0$
+if $\sigma$ contains successive occupied sites, and otherwise let
+$x_\sigma=2^{\#\{i:\sigma_i=0\}}$. Set
+\[
+ X=x^\top Ax,\qquad Y=x^\top x.
+\]
+
+\begin{lemma}[Certified row and norm inequalities]\label{lem:row}
+For $n\geq1$,
+\[
+ 8708^n\leq39323X,\qquad 100^nY\leq 2\,483^n .
+\]
+\end{lemma}
+\begin{proof}
+The first inequality is finite-data assisted. Encode a row by a
+nine-bit mask $r$. A state $(r,a,f,h)$ also records undominated
+cells $a$ in the current row and the pending redundancy tests for
+the two ends in the current and previous rows ($f,h$).
+Successor masks $s$ must satisfy independence within the new row,
+independence across the previous row, and domination of every previously
+undominated interior cell. The state update and integer edge weight
+$w(q,s)$ incorporate the column factors (2 for a vacant end and 1 for
+an occupied end) and delayed end factors. All definitions and
+the finite list of states and distinct successors are in the
+ancillary modules \texttt{TriangularStripNineDefs} and
+\texttt{TriangularStripNineData}.
+
+The data contain 989 states and 14,374 listed transitions. The checker
+verifies admissibility and closure of these transitions, the existence
+of a legal closing row clearing the interior, and a positive integer
+trial vector $v$ with $v(q)\leq16384$, initial value $16384$, and
+\[
+ 8708v(q)\leq\sum_{s\text{ listed}}w(q,s)v(q_s)
+\]
+at each state $q$. These are exact integer tests
+(\texttt{TriangularStripNineCheck}). Inducting on the number of row
+steps gives a total walk weight at least $8708^{n-1}$ after $n-1$
+steps and one closing row, because all closing weights are positive
+and the trial vector never exceeds its initial value.
+
+The decoder reads row masks as configurations on the strip. Distinct
+row sequences give distinct configurations. The local redundancy
+tests charge the end factors to their corresponding boundary cells,
+except for at most one terminal factor on each end, each costing at
+most $17/8$. Thus 64 times the walk weight is at most 289 times the
+weight of the decoded configurations including the two factors of $x$.
+As $8708\cdot289\leq39323\cdot64$, the first inequality follows.
+The decoder, the exceptional-factor injection on both ends and the
+assembly are checked in the \texttt{TriangularStripNine} module family:
+the suffixes are \texttt{Assembly}, \texttt{ChargeProd}, \texttt{LeftSpec},
+and \texttt{Right}, with their dependencies.
+
+For the second inequality, squared column weights give $Y_0=1$,
+$Y_1=5$ and $Y_{n+2}=4Y_{n+1}+4Y_n$, by splitting an independent
+binary string according to the prefixes $0$ and $10$. Induction
+using $483^2\geq400\cdot483+40000$ gives the bound, checked in
+\texttt{TriangularStripNineNorm}.
+\end{proof}
+
+Let $m=2^r$, $s=m-1$, and let $W$ be the total weight over all
+valid chains of $m$ strips. Repeated Cauchy--Schwarz applied to $A$
+gives $(x^\top Ax)^m\leq (x^\top x)^s(x^\top A^m x)$:
+if $B=A^{2^j}$, then $(x^\top Bx)^2\leq
+(x^\top x)(x^\top B^2x)$. Expanding $x^\top A^m x$ sums the
+weights of chains with agreeing end patterns and the remaining two
+column weights; each is at most $2^n$. Therefore
+\begin{equation}\label{eq:transfer}
+ X^m\leq Y^s4^nW.
+\end{equation}
+The strip-symmetry module checks the finite chain version of the
+Blakley--Roy inequality.
+
+\section{Weighted completion and the patch count}
+
+Taking the union of the agreeing strip configurations gives an
+independent set dominating all non-seam and non-outer-column
+sites. It determines the original chain, since restrictions to the
+strips recover their configurations. Fill the uncovered seam and
+outer-column sites by a maximal independent completion in the patch.
+A completion need not uniquely identify its original chain, so
+an ordinary injection from chains to completed configurations would be
+invalid.
+
+\begin{lemma}[Completion fibre bound]\label{lem:fibre}
+If $P$ denotes the number of distinct completed maximal independent
+sets of the patch with $8m+1$ columns and $n$ rows, then
+\[
+ W\leq 17^{2n}\,289^{sn}\,4^n P.
+\]
+\end{lemma}
+\begin{proof}
+Fix a completed set. Its inserted seam sites are redundant for
+interior domination. An occupied seam site retained by the completion
+that is redundant in the output was already redundant before insertion:
+an interior vertex's neighboring seam sites form a clique, so two such
+neighbors cannot coexist in an independent output. Thus, for a redundant
+occupied interior-seam site of the output, a retained/insertion choice
+incurs an input weight at most $8^2$ or $15^2$, respectively. All other
+seam factors have product at most $17^2$. The subset of redundant sites
+that was inserted determines the input on the interior seams.
+Summing the bounds over the choices therefore costs at most
+$(8^2+15^2)^{sn}=289^{sn}$ for the $s$ seams of height $n$.
+The two outer columns each have at most $2^n$ possible original masks
+and weight at most $17^n$. Their contribution is bounded by
+$4^n17^{2n}$. Summing over the distinct outputs proves the inequality.
+
+The clique geometry, bounds on individual input factors and
+injection via the inserted-site mask are formalized by the weighted
+completion, completion-fibre and strip-chain modules.
+The final outer-column completion is checked by the patch module,
+which returns a duplicate-free list of supported, independent and
+dominating patch sets.
+\end{proof}
+
+Combining Lemma~\ref{lem:row}, \eqref{eq:transfer} and
+Lemma~\ref{lem:fibre}, with $m=s+1$, gives
+\begin{align*}
+ 8708^{nm}
+ &\leq39323^m X^m
+ \leq39323^m Y^s4^n W,\\
+ 8708^n870800^{ns}
+ &\leq139587^{ns}\,39323^{s+1}\,2^s\,4624^nP .
+\end{align*}
+Here $139587=483\cdot289$ and $4624=16\cdot289$.
+Take the fixed height $n=20000$. Exact integer arithmetic gives
+\[
+ 139587^{20000}\,2^{52823}\leq870800^{20000}.
+\]
+Using this to cancel the positive common factor, together with
+$39323\leq2^{16}$ and $4624\leq8708$, yields
+\[
+ 2^{52806s}\leq2^{16}P .
+\]
+With $r=16$, $m=65536$, $s=65535$, the patch has $524289$ columns
+and $20000$ rows. In particular
+\begin{equation}\label{eq:P}
+ P\geq 2^E,\qquad E=52806\cdot65535-16=3460641194.
+\end{equation}
+The main nine-column strip module checks the integer inequality
+and combines the lemmas to give the patch count. No floating-point eigenvalue or logarithm
+is used as proof evidence.
+
+\section{Packing complete patches and bounding the boundary loss}
+
+Let $p=524290$, $q=20001$ denote the translation periods in cell
+coordinates. One empty column and one empty row separate copies of
+the full patch. Since $p$ is even, the periods preserve the
+parity-dependent cell-coordinate adjacency. There is no edge between
+two copies, because each edge changes each coordinate by at most one.
+Put an arbitrary patch maximal independent set in each copy of the
+lattice. Each vacant patch cell already has a neighbor in its own
+copy. Complete the union on the exterior of the patches using three
+successive greedy rounds, visiting the color classes
+$x+y\pmod3$ in ordinary coordinates. Each class is independent,
+and adding precisely the sites with no occupied neighbor preserves
+independence. A site skipped during its round has a neighbor already
+occupied, so domination of the entire plane follows. No patch site
+is modified. This works for arbitrary choices, including the
+infinitely many patch copies; for counting we vary only finitely many
+and fix the others to one valid patch. It is the construction
+\texttt{plane\_mis} in \texttt{TriangularStripPlane}.
+
+The coordinate change introduces a shear, so the copies must be indexed
+appropriately to make all chosen configurations visible in $Q_N$.
+Set $R=p/2=262145$, and
+\[
+ A_N=\left\lfloor\frac{N+1}{p}\right\rfloor,\qquad
+ B_N=\left\lfloor\frac{N-282144}{q}\right\rfloor.
+\]
+For $0\leq a<A_N$, $0\leq j<B_N$, choose the copy at cell-coordinate
+index $(a,j-\lfloor Ra/q\rfloor)$. A local patch cell $(u,k)$
+in that copy, where $0\leq u\leq524288$ and $0\leq k<20000$,
+has ordinary coordinates
+\[
+ x=pa+u,\qquad
+ y=qj+(Ra\bmod q)+k+\lfloor u/2\rfloor .
+\]
+It follows that
+\[
+ 0\leq x\leq pA_N-2<N,\qquad
+ 0\leq y\leq qB_N+282142<N.
+\]
+All selected patches are therefore readable in their entirety
+inside the window. Distinct choices differ on a selected patch.
+As completion freezes every patch, they have distinct restrictions
+to $Q_N$. Hence there is a duplicate-free list of
+$K=P^{A_NB_N}$ compatible patterns. The relevant Lean construction
+is \texttt{patOf\_inj} and \texttt{fOf\_spec} in
+\texttt{TriangularStripNineMain}.
+
+For $N\geq10^{11}$,
+\[
+ pA_N\geq N-524288,\qquad qB_N\geq N-302144.
+\]
+To verify $10000EA_NB_N\geq3300N^2$, put $T=10^{11}$.
+Both factors $1-524288/N$ and $1-302144/N$ are positive
+and nondecreasing for $N\geq T$. At $T$ the exact integer check is
+\[
+\begin{split}
+ &10000E(T-524288)(T-302144)-3300pqT^2\\
+ &\hspace{1cm}=12557850858778292582474055680000>0.
+\end{split}
+\]
+Consequently $10000EA_NB_N\geq3300N^2$ throughout the stated range.
+Using \eqref{eq:P},
+\[
+ K^{10000}=P^{10000A_NB_N}\geq2^{10000EA_NB_N}
+ \geq2^{3300N^2},
+\]
+proving Theorem~\ref{thm:finite}. The uniform integer bound is
+formalized by \texttt{key\_ineq} and assembled in \texttt{main}.
+
+\section{Entropy, numerical comparison and verification scope}
+
+For completeness, the compatible-pattern entropy exists as a limit.
+For fixed $t\geq1$, divide $Q_N$ into $b^2$ disjoint $t\times t$
+squares with $b=\lfloor N/t\rfloor$, plus the remaining individual
+sites. Restrictions to these pieces determine the whole pattern.
+Translation invariance gives
+\[
+ P(N)\leq P(t)^{b^2}2^{N^2-b^2t^2}.
+\]
+The limsup of $\log_2 P(N)/N^2$ is at most
+$\log_2 P(t)/t^2$ for every $t$, and the liminf is at least the
+infimum of these ratios. Thus the limit exists. It agrees with the
+odd-side square windows used in \cite[(12)]{bkw} after the coordinate
+reflection. By Theorem~\ref{thm:finite} this limit is at least
+$33/100$, proving Corollary~\ref{cor:entropy}.
+
+The comparison is specifically to the corrected numerical interval
+in version 3 of \cite{bkw}. Earlier arXiv versions print
+$0.4609$ as a lower endpoint, subsequently replaced by $0.3233$ in
+the later version (which also prints upper endpoint $0.3536$).
+The full text of the associated ISIT 2026 conference paper
+\cite{isit} could not be directly accessed during our literature
+review, so we do not assert priority relative to that version.
+Our numerical improvement over the stated version-3 bound is
+$0.0067$ bits per lattice site. We establish no exact entropy,
+matching upper bound, or result about non-unit activity or Gibbs
+phases.
+
+\section*{Reproducibility and AI disclosure}
+
+The complete local import closure (33 Lean modules) is included in the
+ancillary directory. The pinned toolchain is Lean 4.37.0-rc2;
+only Lean core is required. The stand-alone replay compiles the
+modules from source in a temporary directory, prints the exact
+theorem and enumerates its axioms. The checked declaration uses
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound};
+it does not rely on Mathlib or \texttt{native\_decide}.
+The finite list inequality and all its dependencies are formalized;
+the real-valued entropy limit deduction in the preceding section is
+a mathematical argument outside that Lean declaration.
+
+AI systems substantially contributed to the exploration, construction
+of the weighted transfer, development of formal proofs, automated
+verification, independent model-based review, and preparation of
+the manuscript. The exact finite result can be audited independently
+using the accompanying files. Model-based review is not human peer
+review. This is a preprint.
+
+\begin{thebibliography}{9}
+\bibitem{bkw}
+A. Barg, N. Kashyap, and G. Wang,
+\emph{The maximal hard-core model on the triangular lattice},
+arXiv:2602.18310v3, 26 September 2026, Section 4, Proposition 4.4.
+\href{https://arxiv.org/abs/2602.18310v3}{arXiv:2602.18310v3}.
+\bibitem{isit}
+G. Wang, A. Barg, and N. Kashyap,
+\emph{Recoverable systems and the maximal hard-core model on the square
+and triangular lattices}, 2026 IEEE International Symposium on
+Information Theory, pp. 1--6.
+\href{https://doi.org/10.1109/ISIT62367.2026.11654058}
+{doi:10.1109/ISIT62367.2026.11654058}. Conference record; full text
+not inspected.
+\end{thebibliography}
+\end{document}
