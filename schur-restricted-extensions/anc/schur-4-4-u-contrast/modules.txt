@@ -1,0 +1,14 @@
+AutoMath/Schur46UTwoSites.lean
+AutoMath/Schur46UAffineTwoCheck.lean
+AutoMath/Schur44UTwoCheck.lean
+AutoMath/Schur44UOrderedBase.lean
+AutoMath/Schur44UOrderedResidues.lean
+AutoMath/Schur44UOrderedThirteenWords.lean
+AutoMath/Schur44UOrderedCheck.lean
+AutoMath/Schur44UOrderedM13G1.lean
+AutoMath/Schur44UOrderedM13G245.lean
+AutoMath/Schur44UOrderedM13G2410.lean
+AutoMath/Schur44UOrderedM13G258.lean
+AutoMath/Schur44UOrderedM13G2810.lean
+AutoMath/Schur44UOrderedThirteen.lean
+AutoMath/Schur44UOrderedEight.lean

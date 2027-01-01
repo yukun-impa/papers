@@ -1,0 +1,4 @@
+Fresh source replay: passed.
+Reviewed source revision: a9736297090eed656143da0b4d4791b95c778aa8
+Audited theorem axioms:
+AutoMath.Schur46U.Rigidity.four_hits: Classical.choice, Quot.sound, propext

@@ -1,0 +1,5 @@
+AutoMath/Schur46UTwoSites.lean
+AutoMath/Schur46UAffineTwoCheck.lean
+AutoMath/Schur44UTwoCheck.lean
+AutoMath/Schur44UOrderedBase.lean
+AutoMath/Schur44UOrderedResidues.lean

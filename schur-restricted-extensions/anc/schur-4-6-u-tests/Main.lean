@@ -1,0 +1,11 @@
+import AutoMath.Schur46UGreen12367
+import AutoMath.Schur46UGreen12367Base
+import AutoMath.Schur46UGreen12367Blocks
+import AutoMath.Schur46UGreen12367Check
+import AutoMath.Schur46UGreen12367Inputs
+import AutoMath.Schur46UGreen12367M5
+import AutoMath.Schur46UGreen12367M7
+import AutoMath.Schur46UGreen12367Steps
+
+#check AutoMath.Schur46U.GreenSets.green_tests_complete_iff
+#print axioms AutoMath.Schur46U.GreenSets.green_tests_complete_iff

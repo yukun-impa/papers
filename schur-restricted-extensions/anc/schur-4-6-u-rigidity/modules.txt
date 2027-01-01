@@ -1,0 +1,13 @@
+AutoMath/Schur46UTwoSites.lean
+AutoMath/Schur46UAffineTwoCheck.lean
+AutoMath/Schur47UTwoSites.lean
+AutoMath/Schur47UAffineTwoCheck.lean
+AutoMath/Schur46URigidityCheck.lean
+AutoMath/Schur46UFixedCapsBase.lean
+AutoMath/Schur46UGreenSetsBase.lean
+AutoMath/Schur46UGreenSetsNecessary.lean
+AutoMath/Schur46URigidityBase.lean
+AutoMath/Schur46URigidityFirst.lean
+AutoMath/Schur46URigidityData.lean
+AutoMath/Schur46URigidityBlocks.lean
+AutoMath/Schur46URigidity.lean

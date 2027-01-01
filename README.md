@@ -21,6 +21,7 @@ files needed to check its proofs or computations.
 | January 2027 | [Switching homomorphisms of recursively glued quadrilateral disks into signed Paley plus](signed-paley-disks/main.pdf) | [`signed-paley-disks/`](signed-paley-disks/) |
 | January 2027 | [Prime-factor restrictions on mutual square-root divisors](mutual-square-root-divisors/main.pdf) | [`mutual-square-root-divisors/`](mutual-square-root-divisors/) |
 | January 2027 | [Distinct-column Zarankiewicz maxima on eight rows at widths 66–77](zarankiewicz-k44-simple/main.pdf) | [`zarankiewicz-k44-simple/`](zarankiewicz-k44-simple/) |
+| January 2027 | [Ordered multiplicities and two-value solutions in generalized Schur problems](schur-restricted-extensions/main.pdf) | [`schur-restricted-extensions/`](schur-restricted-extensions/) |
 
 These are preprints and have not been peer reviewed.
 

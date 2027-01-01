@@ -1,0 +1,10 @@
+import AutoMath.Schur47UFixedTwoCheck
+import AutoMath.Schur47UFixedTwoM6
+import AutoMath.Schur47UFixedTwoM7
+import AutoMath.Schur47UFixedTwoM8
+import AutoMath.Schur47UFixedTwoM9
+import AutoMath.Schur47UTwoLine
+import AutoMath.Schur47UTwoUpper
+
+#check AutoMath.Schur47U.schur47_two_iff
+#print axioms AutoMath.Schur47U.schur47_two_iff

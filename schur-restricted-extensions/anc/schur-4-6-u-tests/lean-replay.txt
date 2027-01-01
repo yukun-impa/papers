@@ -1,0 +1,4 @@
+Fresh source replay: passed.
+Reviewed source revision: 07d93c5350df39819e4485f1598c2c6ca01e1570
+Audited theorem axioms:
+AutoMath.Schur46U.GreenSets.green_tests_complete_iff: Classical.choice, Quot.sound, propext

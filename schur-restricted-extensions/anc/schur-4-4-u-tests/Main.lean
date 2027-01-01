@@ -1,0 +1,7 @@
+import AutoMath.Schur44UOrderedTests
+import AutoMath.Schur44UOrderedTestsAffine
+import AutoMath.Schur44UOrderedTestsCheck
+import AutoMath.Schur44UOrderedTestsSound
+
+#check AutoMath.Schur44U.Ordered.green_tests_iff
+#print axioms AutoMath.Schur44U.Ordered.green_tests_iff

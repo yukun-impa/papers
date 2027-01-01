@@ -1,0 +1,13 @@
+AutoMath/Schur47UTwoSites.lean
+AutoMath/Schur47UAffineTwoCheck.lean
+AutoMath/Schur47UFixedTwoCheck.lean
+AutoMath/Schur47UFixedTwoM6.lean
+AutoMath/Schur47UFixedTwoM7.lean
+AutoMath/Schur47UFixedTwoM8.lean
+AutoMath/Schur47UFixedTwoM9.lean
+AutoMath/Schur47U.lean
+AutoMath/Schur47UTwoUpper.lean
+AutoMath/Schur47UAffineTwoData.lean
+AutoMath/Schur47UAffineTwoBlocks.lean
+AutoMath/Schur47UAffineTwo.lean
+AutoMath/Schur47UTwoLine.lean

@@ -1,0 +1,4 @@
+import AutoMath.Schur44UOrderedTests
+import AutoMath.Schur44UOrderedTestsAffine
+import AutoMath.Schur44UOrderedTestsCheck
+import AutoMath.Schur44UOrderedTestsSound

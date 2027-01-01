@@ -1,0 +1,4 @@
+Fresh source replay: passed.
+Reviewed source revision: 87fce3b2392d1fcf610a68adb00968dfcfb57417
+Audited theorem axioms:
+AutoMath.Schur47U.schur47_two_iff: Classical.choice, Quot.sound, propext

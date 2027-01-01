@@ -1,0 +1,526 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title[Ordered multiplicities and two-value Schur sums]{Ordered multiplicities and two-value solutions in generalized Schur problems}
+\author{Yukun Zhao}
+\address{Independent researcher}
+\date{January 1, 2027}
+\begin{document}
+\begin{abstract}
+We consider three-colour generalized Schur equations with at most two distinct
+summand values, allowing repetitions. When the larger summand is required to
+have multiplicity in a fixed set of positive integers in the third colour,
+we characterize uniform forcing for arities $(3,3,M)$ on $[1,11M+10]$:
+the multiplicity set must contain $1$ and at least one of $2,3$.
+In fact $M=4$ is the unique indispensable test board.
+We give two periodic obstructions, including a fixed multiplicity set
+that forces at $M=13$ but fails for arbitrarily large $M$.
+For arities $(3,5,M)$ on $[1,17M+16]$ we prove rigidity of
+colourings avoiding third-colour multiplicities $1,2,5$ for $M\ge13$.
+For multiplicity sets omitting $4$, a set of boards detects uniform
+forcing exactly when it contains $6$ and at least one board with $M\ge13$.
+Finally, for arities $(3,6,u-1)$, the least board forcing a two-value
+sum is $20u-1$ for all $u\ge7$, agreeing with the earlier unrestricted
+threshold. Finite and parametric propositional refutations are checked
+in the Lean kernel, with explicit arithmetic obstructions.
+\end{abstract}
+\maketitle
+
+\section{Definitions and scope}
+For $N\ge0$, let $[N]=\{1,\ldots,N\}$; in particular $[0]=\varnothing$.
+A board is coloured by a map $f:[N]\to\{0,1,2\}$, where the three colours
+are called red, blue and green. Given arities $(3,d,M)$, let
+$h_0=3$, $h_1=d$, and $h_2=M$. An \emph{ordered hit} in colour $c$ is
+a triple $(a,b,r)$ satisfying
+\begin{equation}\label{hit}
+  1\le a\le b,\qquad 1\le r<h_c,\qquad
+  t=(h_c-r)a+rb\le N,\qquad
+  f(a)=f(b)=f(t)=c.
+\end{equation}
+The condition on $t$ implies $a,b\in[N]$. In this convention $r$
+counts copies of the larger summand; equality $a=b$ is allowed and
+every legal $r$ represents a one-value sum. The target is not counted
+when restricting the support of the summands. For $G\subseteq\mathbb N$,
+we impose $r\in G$ only if $c=2$, leaving all legal short-colour
+multiplicities available. Membership of $0$ in $G$ is irrelevant.
+
+Let $F_d(M,G)$ mean that every colouring has an allowed ordered hit on
+$N=(3d+2)(M+1)-1$ for $d=3,5$ (thus $N=11M+10,17M+16$).
+We use these board lengths because they are the already known
+unrestricted thresholds. The generalized Schur number $S(3;4,d+1,u)$
+counts variables as in Ahmed--Schaal \cite{AS}, with $u=M+1$.
+Our earlier paper \cite{Zhao} shows that the unrestricted numerical
+thresholds from Yong \cite{Yong} persist under an at-most-two-support
+condition for $d=3,5$. The new emphasis is the permitted multiplicity
+of the larger summand, including necessary and sufficient combinations
+of coefficients and of test boards. Ahmed--Boza--Revuelta \cite{ABR}
+study restricted equations and preserving test families in a different
+setting, with short arities two and up to three summand values.
+Gaiser \cite{Gaiser} uses a common arity in every colour,
+and prescribes the exact number of distinct values among all variables,
+including the target. That is different from our at-most-two support
+and labelled arity convention.
+We also treat the $d=6$ case with unrestricted legal ordered
+multiplicities. Hughes has reported the corresponding unrestricted
+threshold \cite{Hughes}; the contribution below is preservation
+under two-value support, checked with end-to-end kernel certificates.
+We make no unconditional priority claim based on the literature search.
+
+\section{Uniform forcing and indispensable tests for short arity three}
+\begin{theorem}\label{uniform44}
+For every $G\subseteq\mathbb N$,
+\[
+ [\,F_3(M,G)\text{ for all }M\ge3\,]
+ \quad\Longleftrightarrow\quad
+ 1\in G\ \text{ and }\ G\cap\{2,3\}\ne\varnothing .
+\]
+\end{theorem}
+\begin{proof}[Proof (with the finite certificates of Section~\ref{cert})]
+At $M=4$ the two colour words in Appendix~\ref{words}, denoted $w$ and
+$w'$, have no red or blue hits. The sets of green coefficients occurring
+in hits are respectively $\{1\}$ and $\{2,3\}$. Consequently forcing
+at this board already requires the right-hand condition.
+
+Conversely, suppose $1\in G$ and $G$ contains one of $2,3$.
+The property is monotone in the allowed set. At $M=3,5,6$ the fixed
+refutations for the single coefficient $1$ suffice. At $M=4$ use the
+fixed refutation for $\{1,2\}$ or $\{1,3\}$.
+For $M=7+X$, $X\ge0$, use the affine refutation for the appropriate
+one of these two minimal sets. Its formal sites have values $p+qX$.
+For every green row the first site has slope zero and the intercept
+of the first site is at most that of the second. Both sites are therefore
+in the required order at every evaluation. The legal coefficient is
+$1$ or $2$ in the first certificate and $1$ or $3$ in the second.
+The latter uses a symmetry normalization justified in Section~\ref{cert}.
+The checked unsatisfiability supplies a hit in every colouring,
+uniformly in $X$.
+\end{proof}
+
+\begin{theorem}\label{test44}
+Let $T\subseteq\{3,4,\ldots\}$. Then
+\[
+ \left[\forall G\subseteq\mathbb N,\quad
+ (\forall M\in T\ F_3(M,G))\ \Longleftrightarrow (\forall M\ge3\ F_3(M,G))\right]
+ \quad\Longleftrightarrow\quad 4\in T .
+\]
+\end{theorem}
+\begin{proof}
+If $4\in T$, Theorem~\ref{uniform44} and the two necessity words
+give the forward implication inside the brackets. The reverse
+direction is restriction of the domain. If $4\notin T$, take
+$G_*=\{1\}\cup\{r:r\ge4\}$. The word $w'$ at $M=4$ avoids this set.
+The certificates with coefficient $1$ cover $M=3,5,6$; the affine
+certificate for $G_*$ on $M=7+X$ has 17,630 rows, so $G_*$ forces at
+every $M\ge3$ except $4$. It therefore separates $T$ from the whole
+family even if $T$ contains every other admissible board.
+\end{proof}
+
+\section{Two modular obstructions}
+Write colour words using digits $0,1,2$ as red, blue, green. When a
+word is said to be periodic, the first digit labels site 1, irrespective
+of where a band begins.
+
+\begin{theorem}\label{mod18}
+For every $s\ge1$ put $M=18s+1$. Colour $[12M-9]$ using the
+periodic word $110000112222222222$ up to and including $3M$,
+all green on $3M<x<9M$, and the periodic word
+$222222221100000011$ from $9M$ onward. This colouring has no red or
+blue hit and no green hit for $r\equiv0,1\pmod{18}$.
+\end{theorem}
+\begin{proof}
+The repeated short-colour summand $x$ in a solution $2x+y=t$ must
+lie in the low band: a non-green $x\ge9M$ gives $t>12M-9$.
+Both $y,t$ are non-green. If they lie in the same band, reducing
+$2x+y$ modulo 18 rules out a hit by a finite residue check: for all
+$i,j\in\{0,\ldots,17\}$, if the low word at residue $i$ is non-green,
+then either of the two band words taking the same colour at residue
+$j$ cannot take it at residue $2i+j$. This check is performed precisely
+by the table \texttt{short\_table} in the attached development
+and is independently reproduced by the supplied small Python scan.
+If $y$ is high and $t$ low, then $t>y$ gives a contradiction.
+If $y$ is low and $t$ high, $x,y\le3M$ and $t\ge9M$ force
+$x=y=3M$, $t=9M$; their colours differ (low residue 3 has colour 0,
+high residue 9 has colour 1). This excludes either short coefficient.
+
+For a green hit $a\le b$, the smallest green integer is $9$.
+Writing $t=Ma+r(b-a)$ gives
+$9\le a\le11$, since $t<12M$. Also
+$t\ge(M-1)a+b\ge9M-9+b$, hence $b\le3M$ and $t\ge9M$.
+The inputs must be green in the low band (residue $0$ or $9,\ldots,17$),
+and the target green in the high band (residue $1,\ldots,8$).
+Since $M\equiv1\pmod{18}$ and $r\equiv0,1\pmod{18}$, however,
+$t$ has the residue of $a$ or $b$. This is impossible.
+\end{proof}
+
+Here $12M-9\ge11M+10$ since $M\ge19$.
+Thus this explicit colouring restricts to an obstruction on the
+standard board, for infinitely many $M$. The result only constrains
+ordered green coefficients. It does not extend to all coefficients or
+improve any unrestricted generalized Schur number.
+
+\begin{theorem}\label{contrast}
+The set $G=\{2,8,10\}$ has $F_3(13,G)$ true, but for every $n\ge0$
+there exists $M>n$ with $F_3(M,G)$ false.
+\end{theorem}
+\begin{proof}
+On the 153-site board for $M=13$, the fixed checked refutation
+\texttt{M13G2810.refute} uses green coefficients $2,8,10$ and
+both short coefficients, establishing forcing.
+
+For $M=8s+2$ and $s\ge2$, colour $[12M-3]$ using the globally
+phased periodic words
+\[
+  01122202\ (x\le8),\quad
+  22022212\ (8<x<4M),\quad
+  21202220\ (4M\le x).
+\]
+The short-colour restriction follows from a finite table on the three
+bands. In $2x+y=t<12M$, the target band is at least both input
+bands, both inputs cannot be in the last band, and two first-band
+inputs determine the target band according as $2x+y\le8$ or not.
+For each permitted band triple and input residues the table checks
+that equal non-green input colours yield a different target colour,
+using the residue of $2x+y$. The small scan reproduces this check.
+It remains to consider green hits with $r\equiv0,2\pmod8$.
+Any green input is at least 4, so $t\ge4M$ is in the last band, and
+$r\ge2$. Modulo 8 the target is twice the residue of $a$ or $b$.
+The last band has only one even green residue, 6, so one green input
+must have residue 3 or 7. Neither of the first two words has green at
+these residues; even in the last band such an input is at least
+$4M+3$, since $4M\equiv0\pmod8$.
+Thus the larger input $b\ge4M+3$, giving
+\[
+ t=Ma+r(b-a)\ge (M-2)a+2b\ge12M-2 .
+\]
+This contradicts the board length. Since $11M+10\le12M-3$ for
+$M\ge18$, the same colouring avoids $G$ on the standard board.
+Taking $s=n+2$ proves the assertion.
+\end{proof}
+
+Neither construction classifies all forcing sets at individual
+boards, nor proves optimality of the longer avoidance board
+for other colourings. The contrast demonstrates that success on
+one large fixed board is not sufficient evidence of uniform forcing.
+
+\section{Rigidity and test sets for short arities three and five}
+\begin{theorem}\label{rigidity}
+Let $M\ge13$ and let $f$ colour $[17M+16]$. If there is no red or
+blue hit and no green hit with $r\in\{1,2,5\}$, then the four triples
+\[
+ (17,21,3),\quad (17,20,4),\quad (17,19,6),\quad (17,18,12)
+\]
+are green hits in the same colouring, all with target $17M+12$.
+\end{theorem}
+\begin{proof}[Proof (with the certificate of Section~\ref{cert})]
+Put $M=13+X$ with $X\ge0$. Pull back $f$ to 878 affine sites:
+the constants $1,\ldots,36$ and the forms $k(13+X)+e$ with
+$1\le k\le17$, $-18\le e\le32$, $1\le13k+e\le237$.
+These all evaluate into $[17M+16]$.
+In addition to coverage and the negative input clauses for allowed
+ordered hits, assume at least one of
+\[
+  17,18,19,20,21,17M+12
+\]
+is not green. This gives one clause, the disjunction of the
+six corresponding negated green variables. The resulting relaxation
+has a checked RUP refutation of 59,640 rows.
+The pullback satisfies every input clause if the assumed avoidance
+holds and any of those sites is not green, even if two formal sites
+evaluate to the same integer. Its unsatisfiability implies all six
+sites are green. For each listed pair $(b,r)$,
+$r(b-17)=12$, and $1\le r<M$. The four required equations (\ref{hit})
+follow.
+\end{proof}
+
+For the necessity arguments there is an explicit colouring realizing
+exactly these four hits. From site 1 assign the 29-digit prefix
+$00111111011111002222200222220$; fill sites 30 through $17M-1$
+with green; at $17M$ begin the 17-digit suffix
+$10011111101121100$.
+For $M\ge13$ any short-colour hit has its smaller input in the
+prefix, since two inputs from the suffix exceed the board.
+If both are in the prefix, the target is below $17M$ (it is at most
+$5\cdot29$); a finite check of prefix pairs excludes a hit there.
+If the larger input is in the suffix, it must have coefficient 1;
+a finite check of the suffix offsets excludes a hit. Both tests are
+included in the small scan, and their uniform arithmetic validity
+is established by the Lean development.
+The first green site is 17. Therefore any green target lies in the suffix,
+whose only green offset is 12, and $a\ge18$ is impossible since
+$18M>17M+12$. Thus $a=17$ and $r(b-17)=12$. Among all positive factor
+pairs of 12, the possibilities $b=23,29$ are red; exactly the
+four triples above remain. This is a witness, not a claim that every
+avoiding colouring is identical to it.
+
+\begin{theorem}\label{test46}
+Let $T\subseteq\{5,6,\ldots\}$. Then the following are equivalent:
+\begin{enumerate}
+\item $6\in T$ and there exists $M\in T$ with $M\ge13$;
+\item for every $G\subseteq\mathbb N$ with $4\notin G$,
+\[
+ (\forall M\in T\ F_5(M,G))\ \Longleftrightarrow (\forall M\ge5\ F_5(M,G)).
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For forcing at $M=6$, three words in Appendix~\ref{words}
+have only green hits, with respective coefficient sets
+$\{1\},\{2,4\},\{4,5\}$. Thus when $4\notin G$, forcing on board
+6 requires $P=\{1,2,5\}\subseteq G$.
+Forcing on any board $M\ge13$ requires $G$ to meet
+$\{3,4,6,12\}$ by the explicit colouring above. When $4\notin G$,
+it must meet $\{3,6,12\}$. These two necessary conditions are
+sufficient uniformly: for $5\le M\le12$ the fixed refutations
+for $P$ give forcing, and for $M\ge13$ either an allowed $P$ or
+short-colour hit exists, or Theorem~\ref{rigidity} gives all four
+extra hits. This proves sufficiency of the two types of test board.
+
+If $6\notin T$, use $H=\{1,2,3,6,7\}$. It omits $4$, fails on
+board 6 by the word with coefficient set $\{4,5\}$, but forces
+at $M=5,7$ by fixed certificates and at all $M\ge8$ by the
+affine certificate with 865 sites (42,114 rows). Hence it forces
+everywhere in $T$ but not over the full family.
+If $T$ has no $M\ge13$, the set $P$ forces throughout $T$ by the
+fixed window certificates but fails on every tail board by the
+explicit prefix/suffix construction. Either missing condition
+prevents $T$ from being a complete test.
+\end{proof}
+
+This theorem concerns only fixed predicates omitting $4$; no
+classification of test sets when $4\in G$ is asserted. Nor is the
+board length claimed optimal for a particular restricted predicate.
+
+\section{At most two values for the arities $(3,6,u-1)$}
+For $u\ge7$ define $S_{\le2}(3;4,7,u)$ using the generalized
+Schur convention with colour-dependent arities $3,6,u-1$ and
+summand support of size at most two. A one-value sum is allowed.
+
+\begin{theorem}\label{schur47}
+For all $u\ge7$ and $N\ge0$, every colouring of $[N]$ admits such
+a monochromatic sum if and only if $N\ge20u-1$. Equivalently,
+\[
+ S_{\le2}(3;4,7,u)=20u-1 .
+\]
+\end{theorem}
+\begin{proof}
+Set $M=u-1\ge6$. For the lower bound on $[20M+18]$ colour
+\[
+ \begin{array}{ll}
+ \text{red:}&\{1,2,18,19\}\cup\{20M,20M+1,20M+17,20M+18\},\\
+ \text{blue:}&[3,17]\cup[20M+2,20M+16],\\
+ \text{green:}&[20,20M-1].
+ \end{array}
+\]
+A green sum of $M$ summands is at least $20M$. A blue all-low
+sum of six inputs is at least 18 and at most 102, less than
+$20M+2$; inserting a high input gives at least $20M+17$.
+For red, three low inputs either all lie in $\{1,2\}$ (sum 3--6)
+or at least one is 18 or 19 (sum at least 20 and at most 57);
+neither case reaches a red target. With one high input and two
+small inputs from $\{1,2\}$ the result is either between
+$20M+2$ and $20M+5$ or above the board. Any other combination
+with a high input exceeds the board. Hence even unrestricted sums are
+avoided, and restriction gives the lower bound for all $N<20M+19$.
+This is the standard block construction underlying the
+Ahmed--Schaal lower bound \cite{AS}.
+
+For the upper bound on $[20M+19]$, the fixed refutations for
+$M=6,7,8,9$ prove the existence of a two-value hit.
+For $M=10+X$ the affine refutation uses 1,043 sites, 36,576 input
+rows, and 19,878 RUP steps. On evaluation at any $X\ge0$,
+its valid negative clauses correspond to an equation
+$t=(h_c-r)a+rb$, with $a,b,t\in[20M+19]$ and $0<r<h_c$.
+There is no order constraint necessary here, because all legal
+coefficients are permitted; $a,b$ can be interchanged by replacing
+$r$ by $h_c-r$. Any satisfying assignment induced by an avoiding
+colouring would contradict the checked refutation. So a hit exists.
+The corresponding sum consists of $h_c-r$ copies of $a$ and
+$r$ copies of $b$, with support of cardinality at most two.
+Monotonicity extends the upper bound to every longer board.
+\end{proof}
+The numerical unrestricted threshold had been reported previously by
+Hughes \cite{Hughes}, with a symbolic reduction and external certificate
+checks. The restriction on summand values is the assertion proved here.
+We do not claim a result when the support must have exactly two values,
+when $u<7$, or for a different arity triple.
+
+\section{Finite certificate method and verification}\label{cert}
+The finite certificates are part of the proof, rather than evidence
+from a solver reporting an answer. The soundness argument is as follows.
+
+For each formal site $i$ introduce Boolean variables $P_{i,c}$,
+$c=0,1,2$. A coverage clause $P_{i,0}\lor P_{i,1}\lor P_{i,2}$
+is valid for every pulled-back colouring. For every verified sum row
+$(i,j,k,r,c)$, the clause
+$\neg P_{i,c}\lor\neg P_{j,c}\lor\neg P_{k,c}$ is valid for an
+avoiding colouring. Literal merging when some sites repeat is harmless,
+but the arithmetic and coefficient tests are performed on the original
+row before merging. It suffices to retain a subset of these input
+clauses, with no at-most-one-colour constraints needed for the argument.
+
+For a fixed board all arithmetic checks are integer equalities and
+bounds. For affine sites $a(X)=p_a+q_aX$ etc., a green equation with
+$M=m+X$ and fixed $r$ is justified by the equalities
+\[
+ q_a=0,\qquad
+ p_t=(m-r)p_a+rp_b,\qquad
+ q_t=p_a+r q_b,
+\]
+together with $0<r<m$. The input positivity and upper board bounds
+are certified for every $X\ge0$ by comparing the affine coefficients.
+For short colours the coefficients are constant and both affine
+identities hold without a zero-slope restriction.
+Where the green coefficients are ordered, $p_a\le p_b$ and
+$q_b\ge0$ ensure the order for all $X$.
+Short rows that evaluate in the opposite order are still valid after
+interchanging $a,b$ and replacing $r$ by $h_c-r$.
+The pullback assigns each formal site the actual colour of its
+evaluated integer; site coincidences require no injectivity.
+
+The affine certificate for $d=3$, $M\ge7$, $G=\{1,3\}$ contains
+symmetry clauses requiring that the first non-green colour among the
+initial five formal sites, if any, be red. A global red--blue exchange
+preserves both short arities (three) and all green constraints, so
+every avoiding colouring has a normalized avoiding representative.
+For Theorem~\ref{rigidity} the additional six-literal clause encodes
+the failure of the claimed all-green conclusion, as explained there.
+These are not asserted to be arbitrary avoiding-colouring clauses;
+the stated normalizations or assumptions justify each.
+
+The certificate is an ordered sequence of checked input clauses and
+RUP (reverse unit propagation) steps. If unit propagation from the
+negations of every literal in a proposed clause, using preceding
+clauses, derives a contradiction, that clause is a logical consequence.
+The verifier checks the referenced prior clauses and the individual
+forced literals or conflict; induction on the certificate gives
+soundness of every row. A terminal empty clause therefore rules out
+every model. The Lean code includes the Boolean checker, the input
+row soundness and the induction proof. The large positive checks use
+kernel reduction (\texttt{decide +kernel}), not an unchecked solver
+verdict. A separate exact finite scan of the explicit witness words
+loops over $a\le b$, every legal $r$, and the target satisfying
+(\ref{hit}); it is not necessary to enumerate all possible colourings
+for the necessity arguments.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Short arities & $M$ & Green coefficients & Sites/board length \\
+\midrule
+$(3,3)$ & $3,5,6$ & $\{1\}$ & $43,65,76$ \\
+$(3,3)$ & $4$ & $\{1,2\}$ or $\{1,3\}$ & $54$ \\
+$(3,3)$ & $7+X$ & $\{1,2\}$ or $\{1,3\}$ & $338$ \\
+$(3,3)$ & $7+X$ & $\{1\}\cup[4,\infty)$ & $338$ \\
+$(3,3)$ & $13$ & $\{2,8,10\}$ & $153$ \\
+$(3,5)$ & $5,\ldots,12$ & $\{1,2,5\}$ & $17M+16$ \\
+$(3,5)$ & $13+X$ & $\{1,2,5\}$ plus missing-site clause & $878$ \\
+$(3,5)$ & $5,7$ & $\{1,2,3,6,7\}$ & $101,135$ \\
+$(3,5)$ & $8+X$ & $\{1,2,3,6,7\}$ & $865$ \\
+$(3,6)$ & $6,7,8,9$ & all legal & $20M+19$ \\
+$(3,6)$ & $10+X$ & all legal & $1043$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+A coefficient in these sets is only used if it is legal for its
+arity; for instance $r=5$ is not legal when $M=5$.
+
+For clarity, the following are the names of the seven principal
+Lean declarations, listed in theorem order. Each is in namespace
+\texttt{AutoMath}, followed by the namespace and name below:
+\begin{list}{}{\setlength\leftmargin{.2in}\setlength\rightmargin{0in}}
+\item \ref{uniform44}: \texttt{Schur44U.Ordered.uniform\_iff}
+\item \ref{test44}: \texttt{Schur44U.Ordered.green\_tests\_iff}
+\item \ref{mod18}: \texttt{Schur44U.Ordered.Residues.obstruction}
+\item \ref{contrast}: \texttt{Schur44U.Ordered.Eight.contrast}
+\item \ref{rigidity}: \texttt{Schur46U.Rigidity.four\_hits}
+\item \ref{test46}: \texttt{Schur46U.GreenSets.green\_tests\_complete\_iff}
+\item \ref{schur47}: \texttt{Schur47U.schur47\_two\_iff}
+\end{list}
+The detailed formal development and data are provided in the
+reproduction attachment. The pinned checked statements have only
+the standard allowed Lean axiom dependencies. The proof code,
+including transitive local imports, should be checked using the
+accompanying reproduction instructions and exact toolchain.
+This manuscript is a preprint, not a peer-reviewed publication.
+
+\clearpage
+\appendix
+\section{Finite certificate words}\label{words}
+The first digit gives the colour of site 1. Line breaks within a word
+have no arithmetic meaning. The associated colour/coefficient data
+are reproduced by \texttt{check\_witnesses.py}.
+\subsection*{The two words at $M=4$ (arity $3,3,4$)}
+\noindent	
+word4: only green, coefficients 1.
+\begin{verbatim}
+222121112110000010000000022000202221222222222222222221
+\end{verbatim}
+\noindent	
+word4Alt: only green, coefficients 2, 3.
+\begin{verbatim}
+002222222220011111111111111111001111111112002222220220
+\end{verbatim}
+\subsection*{The three words at $M=6$ (arity $3,5,6$)}
+\noindent	
+one6: only green, coefficients 1.
+\begin{verbatim}
+222221211111211111111111111110100000100000000000000000000020
+2022200000202222202222222222222222222222222222222222222222
+\end{verbatim}
+\noindent	
+twoFour6: only green, coefficients 2, 4.
+\begin{verbatim}
+001111111111110022220220222202222202222222222222222022222222
+2222222222222222202202222222222222002222200112111111111001
+\end{verbatim}
+\noindent	
+fourFive: only green, coefficients 4, 5.
+\begin{verbatim}
+002222222222222220011110111111011111111111111111111111111111
+1111111111111111101111111101111111001112002222200222220220
+\end{verbatim}
+
+\section*{Methods and AI assistance}
+The results were found with AI tools and machine-checked in Lean 4
+and Mathlib. AI assistance was also used for the literature comparison,
+the mathematical exposition and independent proof review.
+The principal mathematical guarantees are the proved statements and
+their reproduction, rather than an assertion of priority from an
+automated literature search.
+
+\begin{thebibliography}{9}
+\bibitem{AS} T. Ahmed and D. J. Schaal,
+\emph{On generalized Schur numbers}, Experimental Mathematics (2016),
+doi:\href{https://doi.org/10.1080/10586458.2015.1070776}{10.1080/10586458.2015.1070776},
+Theorem~2.11 and Conjecture~2.1.
+\bibitem{Yong} J. Yong, \emph{Four infinite families of the Ahmed--Schaal
+conjecture on generalized Schur numbers}, preprint, October 2026,
+Theorem~1.2 and the symbolic SAT construction,
+\url{https://github.com/jerryj6/book-ramsey-schur/blob/074c6b5778b2b3901baba4551ae01e837e656887/paper/Schur_AhmedSchaal.tex}.
+\bibitem{Zhao} Y. Zhao, \emph{Two-value summands in two infinite families
+of generalized Schur numbers}, preprint, December 29, 2026,
+\url{https://github.com/yukun-impa/papers/tree/main/schur-two-families}.
+\bibitem{ABR} T. Ahmed, L. Boza and M. P. Revuelta,
+\emph{Exact values and extremal colorings for the three-color
+off-diagonal generalized Schur numbers $S(3;2,2,k)$},
+arXiv:\href{https://arxiv.org/abs/2612.27463}{2612.27463v1} (2026).
+\bibitem{single} Incrediblecrab, computational note on the single green test
+for $S(3;2,2,k)$, December 2026,
+\url{https://github.com/incrediblecrab/armchair-mathematics/blob/76e191117130441805a5d3f68c1e4c34c4b7c325/results/schur-single-test/README.md}.
+\bibitem{Gaiser} C. Gaiser, \emph{Restricted generalized Schur numbers},
+arXiv:\href{https://arxiv.org/abs/2608.08789}{2608.08789v1} (2026).
+\bibitem{Hughes} T. B. Hughes, \emph{Core Lean 4 Symbolic-SAT Reduction and
+Provisional Determination of $S(3;4,7,u)=20u-1$}, Math Discoveries,
+edition 2 (December 17, 2026),
+\url{https://mathdiscoveries.org/results/stable-schur},
+doi:\href{https://doi.org/10.5281/zenodo.25707314}{10.5281/zenodo.25707314}.
+\bibitem{axeyum} Axeyum, generalized off-diagonal Schur number computation,
+August 13, 2026, public computational record,
+\url{https://github.com/bommarito-consulting/axeyum/blob/cacb5ed59d370431d24057c9a02061136d6b8fd0/docs/campaign-2026-08-13/agent-a-offdiag-schur/RESULT.md}.
+\end{thebibliography}
+\end{document}
