@@ -1,0 +1,4 @@
+AutoMath/Statements/SubtractionResidueFourteen.lean
+AutoMath/SubtractionResidueFourteenLocal.lean
+AutoMath/SubtractionResidueFourteenGrundy.lean
+AutoMath/SubtractionResidueFourteen.lean

@@ -13,6 +13,7 @@ files needed to check its proofs or computations.
 | December 2026 | [A certified lower bound of 0.33 for the entropy of maximal independent sets on the triangular lattice](triangular-strip-nine-lean-0-33/main.pdf) | [`triangular-strip-nine-lean-0-33/`](triangular-strip-nine-lean-0-33/) |
 | December 2026 | [Exact redundancy for Hamming-weight correction with five asymmetric errors](asymmetric-weight-five-sharp/main.pdf) | [`asymmetric-weight-five-sharp/`](asymmetric-weight-five-sharp/) |
 | January 2027 | [The sharp cutoff for monochromatic progressions of three squares under completely multiplicative signs](gyarmati-ruzsa-signs-sharp/main.pdf) | [`gyarmati-ruzsa-signs-sharp/`](gyarmati-ruzsa-signs-sharp/) |
+| January 2027 | [Exact Grundy and outcome preperiods for subtraction games with moves 4, 5, 10, 15t+14](subtraction-residue-fourteen/main.pdf) | [`subtraction-residue-fourteen/`](subtraction-residue-fourteen/) |
 
 These are preprints and have not been peer reviewed.
 

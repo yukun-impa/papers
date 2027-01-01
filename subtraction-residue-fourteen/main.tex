@@ -1,0 +1,85 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\sloppy
+\emergencystretch=2em
+\title[EXACT GRUNDY AND OUTCOME PREPERIODS]{Exact Grundy and outcome preperiods for subtraction games with moves $4,5,10,15t+14$}
+\author{Yukun Zhao}
+\date{January 1, 2027}
+\begin{abstract}
+For $t\ge1$ and $c=15t+14$, the normal-play game with moves $4,5,10,c$ has least eventual period $p=c+19$. Its Grundy and losing-position sequences have least preperiods $(t+1)p-4$ and $2c+3$, respectively. We describe a uniform tile certificate and a Lean 4 proof that certifies both minimality assertions, complementing the previously studied progression $c=15t+13$.
+\end{abstract}
+\maketitle
+\section{Statement}
+For a positive finite subtraction set $S$, the Grundy sequence is uniquely defined by
+\[
+ g(n)=\operatorname{mex}\{g(n-s):s\in S,\ s\le n\},\qquad n\ge0.
+\]
+Write $w(n)=1$ when $g(n)=0$, and $w(n)=0$ otherwise. A repeat $(m,q)$ of a sequence $f$ means $q>0$ and $f(n+q)=f(n)$ for every $n\ge m$. Thus the least eventual period is the minimum of $q$ over repeats, and the least preperiod is the minimum of $m$ over repeats.
+\begin{theorem}
+For every integer $t\ge1$, let $c=15t+14$ and $p=c+19$. For the game $S=\{4,5,10,c\}$, every repeat of $g$ has $m\ge(t+1)p-4$ and $q\ge p$; every repeat of $w$ has $m\ge2c+3$ and $q\ge p$. Both pairs of minima are attained, respectively.
+\end{theorem}
+The full-value preperiod is $15t^2+48t+29$ while the outcome preperiod is $30t+31$. This is a different progression from Zhao, Zhang and Shi's \cite{zhao}, which gives quadratic Grundy preperiod and linear outcome preperiod for $c=15t+13$ with $t\ge2$. Pan \cite{pan} studies other fixed triples, including comparisons of periods and preperiods; this note makes no claim about those families.
+\section{A uniform word}
+Put $T=t+2$ and $p=15T+3$. Write a heap uniquely as
+\[
+ n=kp+15(T-u)+z,
+\]
+where $k\ge0$, $0\le u\le T$, and $0\le z<15$ for $u>0$, or $0\le z<3$ for $u=0$. Thus one round consists of $T$ full tiles and a final three-letter tile. The following tile words list values in increasing order of $z$:
+\[
+\begin{array}{c|l}
+H&000011112022313\\
+B&000011112032312\\
+D&002011312042012\\
+J_1&042013012012012\\
+J&012012012012012\\
+K_0&342020013112023\\
+K_1&412030012112042\\
+K_2&312040012112042\\
+K&312040012112032\\
+E_0&313\\
+E&312
+\end{array}
+\]
+Here each string is a list of single-digit Grundy values. (In particular $K_0$ is $3,4,2,0,2,0,0,1,3,1,1,2,0,2,3$.)
+The tile at $(k,u)$ is chosen by the following exhaustive rules:
+\[
+\begin{array}{c|l}
+u\ge4&H\text{ if }k+2\le u,\ B\text{ otherwise}\\
+u=3&H\text{ if }k\le1,\ D\text{ otherwise}\\
+u=2&H\text{ if }k=0,\ J_1\text{ if }k=1,\ J\text{ otherwise}\\
+u=1&K_0\text{ if }k=0,\ K_1\text{ if }k=1,\\
+   &K_2\text{ if }k\ge2,\ k+2\le T,\ K\text{ otherwise}\\
+u=0&E_0\text{ if }k=0,\ E\text{ otherwise}.
+\end{array}
+\]
+The desired value is the $z$th letter of that tile.
+\begin{lemma}
+The word defined by these rules satisfies the mex recurrence for all $t\ge1$ and all heaps.
+\end{lemma}
+\begin{proof}[Computer-assisted proof]
+For each tile take the preceding ten letters, the tile itself, and the list of letters at displacement $-c$; an illegal predecessor is represented by an absent value. For a full tile with $u\ge3$, the displacement list is the suffix starting at column 4 of tile $(k-1,u-1)$ followed by the first four letters of $(k-1,u-2)$ if $k>0$, and all absent values if $k=0$. At $u=2$ the first fourteen entries are the last eleven letters of $(k-1,1)$ and the three letters of $(k-1,0)$ (or absent if $k=0$), and the last entry is the first letter of $(k,T)$. At $u=1$ the list starts at column 1 of $(k,T)$ and ends with the first letter of $(k,T-1)$; at $u=0$ use columns 1,2,3 of $(k,T-1)$. The preceding-ten list is obtained from the previous tile, wrapping across the previous round when required; before heap zero it contains only absent entries.
+
+These formulas follow from $c=p-19$ and the heap coordinates. Checking the value in a column then means that it does not appear among the legal entries at displacements $4,5,10,c$, while every smaller nonnegative value does appear. The formal proof in \path{SubtractionResidueFourteenLocal} establishes that the contexts given by the tile-selection rules are among 44 explicitly generated contexts, containing 576 columns in total, and checks the local mex property on all of them by kernel reduction. This includes the guarded first round and the wrap within the current round. The coordinate lemmas in \path{SubtractionResidueFourteenGrundy} identify the entries precisely with legal predecessors. Strong induction on the heap proves existence and uniqueness: every legal predecessor is smaller and has the designated value. The certificate and recurrence proofs are supplied in the accompanying Lean source files.
+\end{proof}
+\section{Minimality}
+For $k\ge t+1$ the full rounds are stationary. At the end of round $t$, the last four entries (column 14 of the $K$-type tile, followed by $E$) agree with their counterparts in subsequent rounds. The value immediately preceding these four entries is $4$, whereas its value one period later is $3$. Thus $g$ repeats with onset $(t+1)p-4$ but fails to repeat at displacement $p$ one step earlier.
+
+On projecting onto zero indicators, from round 2 onward the round reads the projection of $H^{t-1}DJKE$. In round 1 only the $u=3$ tile differs in its projection. Its last two entries already agree, and all subsequent entries agree with the stationary round. Hence $w$ repeats from $2c+3$. At heap $2c+2$ the projected value is $0$, and $p$ later it is $1$.
+
+If a sequence has a tail with period $d$ and $f(n+d)\ne f(n)$, then every repeat $(m,q)$ has $m>n$: otherwise translating both positions by the same sufficiently large multiple of $q$ would move the disagreement into the $d$-periodic tail. Applying this observation to the two preceding disagreements proves the lower bounds on preperiod.
+
+For the period bound, project the tiles onto their losing indicators. The cyclic stationary word has exactly one occurrence of the factor $0101$, starting at zero-based column 2 of the $K$ tile. This follows by checking every start in the left member of each possible consecutive pair of projected tiles,
+\[
+ HH,HD,DJ,JK,KE,EH,ED.
+\]
+The last pair is the wrap when $t=1$ and no $H$ occurs. A factor starting near the end of any tile extends at most three letters into the next tile, so these checks cover all positions. They are reproduced by the finite kernel decision \texttt{seven\_joins}. Any period on a tail must carry a sufficiently late occurrence to another occurrence, and hence is a multiple of the round length $p$. Every repeat of $g$ is a repeat of its zero projection; it therefore also has period divisible by $p$. This proves the theorem, with the two repeats already exhibited.
+\section{Scope and reproducibility}
+The case $t=0$ is not part of the theorem. No claim is made for other residue classes. The exact theorem is \texttt{solution} in \texttt{SubtractionResidueFourteen}; it is formalized with the frozen statement, local context proof and heap-coordinate proof in the accompanying Lean 4 sources. The checked declaration depends only on the standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. AI tools assisted discovery, proof construction, verification and preparation of this note. The accompanying sources constitute the formal proof; the text explains the certificate and its logical interpretation. This is a preprint.
+\begin{thebibliography}{9}
+\bibitem{zhao} R. Zhao, Q. Zhang, and Z. Shi, \emph{Quadratic periods and preperiods in subtraction games with one varying move}, arXiv:2611.28065v2 (2026), Theorem 1.1 and Table 1. \url{https://arxiv.org/abs/2611.28065v2}.
+\bibitem{pan} Y. Pan, \emph{Quadratic periods after adjoining one move to a fixed subtraction game}, arXiv:2611.31336v2 (2026), Theorems 7--9. \url{https://arxiv.org/abs/2611.31336v2}.
+\end{thebibliography}
+\end{document}

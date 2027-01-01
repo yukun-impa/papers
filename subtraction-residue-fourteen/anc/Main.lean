@@ -1,0 +1,4 @@
+import AutoMath.SubtractionResidueFourteen
+
+#check AutoMath.SubtractionResidueFourteen.solution
+#print axioms AutoMath.SubtractionResidueFourteen.solution

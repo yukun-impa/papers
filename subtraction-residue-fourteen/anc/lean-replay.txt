@@ -1,0 +1,6 @@
+Checking AutoMath/Statements/SubtractionResidueFourteen.lean
+Checking AutoMath/SubtractionResidueFourteenLocal.lean
+Checking AutoMath/SubtractionResidueFourteenGrundy.lean
+Checking AutoMath/SubtractionResidueFourteen.lean
+AutoMath.SubtractionResidueFourteen.solution : AutoMath.Statements.SubtractionResidueFourteen
+'AutoMath.SubtractionResidueFourteen.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
