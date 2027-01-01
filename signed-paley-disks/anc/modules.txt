@@ -1,0 +1,9 @@
+AutoMath/SignedPaleyDisksTransport.lean
+AutoMath/SignedPaleyDisksGlue.lean
+AutoMath/SignedPaleyDisksSplit.lean
+AutoMath/Statements/SignedPaleyDisks.lean
+AutoMath/SignedPaleyDisksRecursion.lean
+AutoMath/SignedPaleyDisksWalks.lean
+AutoMath/SignedPaleyDisksDecoder.lean
+AutoMath/SignedPaleyDisksTables.lean
+AutoMath/SignedPaleyDisks.lean

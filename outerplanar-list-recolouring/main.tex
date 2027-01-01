@@ -1,0 +1,599 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathcal R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Adj}{\sim}
+\title[Optimal list recolouring of outerplanar graphs]{Optimal list recolouring of outerplanar graphs}
+\author{Yukun Zhao}
+\date{1 January 2027}
+\subjclass[2020]{05C15, 05C85, 05C10}
+\keywords{outerplanar graphs, list colouring, recolouring, matching number, formal proof}
+\begin{document}
+\begin{abstract}
+Let $G$ be a finite simple outerplanar graph with $n$ vertices and matching
+number $\mu$. If each vertex $v$ has a list of at least $d_G(v)+2$ colours,
+then any two proper list colourings of $G$ are connected by a sequence of at
+most $n+\mu$ single-vertex recolourings. This settles the outerplanar case
+of the List Conjecture of Cambie, Cames van Batenburg and Cranston.
+An important element of the proof is a structural result about the
+digraph of dependencies between two colourings: contraction of mutual
+dependencies and suppression of selected degree-two parts exposes a set
+of blockers that can be recoloured at both ends of the sequence, with
+distinct matching partners paying for the additional moves. Together
+with the known ordinary-colouring lower bound, this gives the exact
+ordinary recolouring diameter for $k\geq\Delta(G)+2$. The upper bound
+has a complete machine-checked formal proof in Lean~4 and Mathlib;
+the accompanying source makes the structural case analysis and its
+certificate explicit.
+\end{abstract}
+\maketitle
+
+\section{Statements and context}
+All graphs are finite, undirected and simple. Denote by $n(G)$, $d_G(v)$,
+$\Delta(G)$ and $\mu(G)$ their order, vertex degree, maximum degree and
+maximum size of a matching. A list assignment $L$ specifies a set of
+permitted colours $L(v)$ at each vertex. A proper $L$-colouring $a$ is
+a function with $a(v)\in L(v)$ and $a(u)\ne a(v)$ for every edge $uv$.
+The graph $\R_L(G)$ has such colourings as its vertices, and an edge
+between two colourings exactly when they differ at a single vertex.
+A route of length $m$ means $m$ such moves, and may revisit a colouring.
+Write $\R_k(G)$ when every list is the same palette of size $k$.
+
+Cambie, Cames van Batenburg and Cranston \cite{CCC}, in their List
+Conjecture, proposed the upper bound $n(G)+\mu(G)$ under the size
+condition $|L(v)|\geq d_G(v)+2$. They established the weaker general
+bound $n+2\mu$ (Theorem~1(i)), proved the conjecture for cactuses
+(Theorem~22), and singled out outerplanar graphs in Section~8.1(3).
+De Meyer \cite{DM} subsequently proved it for subcubic graphs and
+complete multipartite graphs. Cames van Batenburg \cite{CVBstable},
+Lemma~4, establishes $n+\mu$ in general with the stronger local condition
+$|L(v)|\geq\max\{d_G(v)+2,2d_G(v)-1\}$. The two lower bounds on the
+list size differ when $d_G(v)\geq4$, and outerplanar graphs can have
+arbitrarily large degree. Here the original smaller lists suffice.
+The unrestricted analogous ordinary-colouring equality fails
+\cite{CVBlarge,CVBstable}; our result concerns the outerplanar class
+and does not purport to settle the general conjectures.
+
+\begin{theorem}\label{thm:list}
+Let $G$ be any finite simple outerplanar graph, and suppose
+$|L(v)|\geq d_G(v)+2$ for every vertex. For any proper $L$-colourings
+$a,b$ there is a route from $a$ to $b$ of length at most
+\[
+  n(G)+\mu(G).
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:ordinary}
+For every finite simple outerplanar graph $G$ and every integer
+$k\geq\Delta(G)+2$,
+\[
+  \operatorname{diam}\R_k(G)=n(G)+\mu(G).
+\]
+\end{corollary}
+The empty graph has a unique colouring and diameter zero.
+In particular, Corollary~\ref{cor:ordinary} answers the outerplanar
+instance of the question in \cite[Section~8]{CVBlarge}.
+The lower bound in it is already known
+\cite[Proposition~3(3)]{CCC}. Theorem~\ref{thm:list} is an upper
+bound for every individual list assignment, not an assertion of
+equality for each assignment. The bound is sharp over the choice
+of lists (\cite[Proposition~2(i)]{CCC}); for example, disjoint lists
+on the endpoints of an edge yield a diameter smaller than $n+\mu$.
+
+It suffices to prove Theorem~\ref{thm:list} for a finite common
+ambient palette. Indeed, if lists are infinite or otherwise lie in
+an arbitrary colour set, retain a finite subset of each containing
+both endpoint colours and at least $d_G(v)+2$ entries. The union of
+these restricted lists is finite and can be relabelled. A route
+using only the retained colours is also a route for the original
+lists. The Lean statement uses the finite palette formulation
+directly.
+
+\section{Reducing the problem to matched blockers}
+We recall the useful two-ended induction strategy of
+\cite{DM,CVBstable}: moves may be made from either endpoint as
+long as the second endpoint's moves are reversed at the end.
+For any current active induced graph $H$, lists will always have
+size at least $d_H(v)+2$. If the endpoints agree on a set, that
+set may be frozen and deleted, removing its fixed colours from
+the remaining lists. Every remaining vertex loses at most one
+per deleted neighbour. Thus the degree-plus-two condition
+survives. Furthermore, if a set $A$ is retired at a cost of
+$|A|+|M|$ moves for a matching $M$ in $H[A]$, then any matching
+on $H-A$ can be joined with $M$. The induction therefore pays
+for the extra moves using disjoint edges and never requires
+a specified local matching to extend to a maximum matching.
+
+For proper colourings $a,b$ of $H$, write $u\to v$ when $uv$ is
+an edge and $b(u)=a(v)$. This means $u$ cannot yet use its target
+colour until $v$ changes. Switching endpoints reverses all arcs.
+If the dependency digraph is not strongly connected and has at
+least two vertices, choose a nonempty proper vertex set $A$
+with no outgoing arc. First transform $a|_A$ to $b|_A$, restricting
+the lists by the unchanged colours on $V(H)\setminus A$. The
+target is legal by the lack of outgoing arcs. Then transform the
+complement after freezing $A$. The sum of the two matching
+numbers is at most $\mu(H)$. A zero- or one-vertex instance
+takes at most its order in moves. We may accordingly focus on
+a strongly connected dependency digraph of order at least two.
+Every vertex then has both an entering and a leaving arc,
+and $a(v)\ne b(v)$ at every vertex.
+
+If $u\to v\to w$ with exactly one outgoing arc at each of $u,v$,
+we can settle $u,v$ in three moves: first change $w$ to an available
+colour other than its current colour, then change $v$ to its target,
+and finally change $u$ to its target. Here $w=u$ is allowed.
+The spare colour at $w$ is distinct from the old colour of $v$,
+because $w$ and $v$ are adjacent. This ensures the last change
+is legal even if $w$ is also a neighbour of $u$. The edge $uv$
+pays for the third move. This reduction is available with the
+endpoints reversed as well.
+
+The next lemma provides a second way forward when neither orientation
+has such a chain.
+
+\begin{definition}
+For a vertex $v$ put
+\[
+  P(v)=\{a(v),b(v)\},\qquad
+  F(v)=\bigcup_{x\Adj v}P(x)\setminus P(v),
+\]
+where the set difference removes both colours of $P(v)$ from
+the whole union. Call $v$ \emph{free} if $|F(v)|<d_H(v)$.
+For a pair of disjoint sets $W,U$, a vertex $u\in U$ is
+private to $W$ if its set of outgoing neighbours in the
+dependency digraph is nonempty and contained in $W$.
+A \emph{boundary} consists of such $W,U$ and a colour $c$,
+with $W\ne\varnothing$, $|W|\leq |U|$, all $w\in W$ free
+with $a(w)=c$, and all $u\in U$ private to $W$.
+\end{definition}
+
+\begin{lemma}[Boundary lemma]\label{lem:boundary}
+Let $H$ be outerplanar and let $a,b$ be proper colourings with a
+strongly connected dependency digraph of order at least two.
+If neither orientation has a chain $u\to v\to w$ of the type
+described above, then there is a boundary in at least one
+orientation.
+\end{lemma}
+The proof is given in Sections~\ref{sec:quotient} and
+\ref{sec:ear}; its formally checked counterpart is
+\texttt{NoncrossingOn.boundary} in
+\texttt{OuterplanarBoundary.lean}.
+
+\begin{lemma}[Paying for a boundary]\label{lem:payment}
+Under the list-size condition, a boundary permits agreement on
+a nonempty set of $2t$ vertices in $3t$ moves from the two endpoints
+together, and supplies a matching of $t$ edges on that set.
+\end{lemma}
+\begin{proof}
+At a free vertex the union of both endpoint colours of all
+neighbours, together with its own two endpoint colours, has
+size at most $|F(v)|+2<d_H(v)+2$. Hence there is an allowed
+colour outside that union, which we call a common spare.
+
+If Hall's condition holds for $W$ with potential representatives
+in $U$ adjacent to them, choose distinct representatives directly.
+Otherwise there is a nonempty $X\subseteq W$ with strictly fewer
+neighbours in $U$ than $|X|$. Remove $X$ and all its neighbours in
+$U$. The remaining waiters are private to $W\setminus X$, and
+their number is at least $|W\setminus X|$. The remaining blocker
+set is nonempty, since at least one waiter remains and must have
+a blocker. Applying this reduction until Hall's condition holds
+produces a nonempty $T\subseteq W$ and an injection into its
+private waiters, whose image we denote by $R$. Put $t=|T|=|R|$.
+
+The vertices in $T$ form an independent set (their initial
+colour is $c$), and those in $R$ do as well (their target colour
+is $c$). Park every vertex of $T$ at its common spare in each
+endpoint, $t$ moves per endpoint. Now in the first endpoint
+put all the vertices of $R$ at colour $c$; their only original
+blockers were in $T$, which is parked away from $c$.
+This gives agreement on $T\cup R$ with $3t$ moves. The distinct
+representative edges form the required matching.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:list} assuming Lemma~\ref{lem:boundary}]
+Apply induction on the number of active vertices, using the
+retirement and split operations described above. If no split
+or chain is available, Lemma~\ref{lem:boundary} and
+Lemma~\ref{lem:payment} give a retirement of $2t$ vertices.
+The cost including the residual route is at most
+\[
+  3t+(n-2t)+\mu(H-(T\cup R))
+  \leq n+\mu(H).
+\]
+Reversal of either endpoint's moves yields an actual route
+between the original endpoints. Induced subgraphs remain
+outerplanar, and the list-size condition was preserved at each
+step. This completes the induction.
+\end{proof}
+
+\section{Quotient of a chainless obstruction}\label{sec:quotient}
+We prove Lemma~\ref{lem:boundary}. Assume throughout this section
+and the next that neither orientation has a boundary or a chain.
+If a vertex has exactly one blocker, this blocker cannot be free:
+otherwise the two vertices alone give a boundary. This elementary
+observation will be used in both directions.
+
+Take the connected components of the undirected graph consisting
+of the mutual arcs (a mutual arc means $x\to y$ and $y\to x$).
+Include isolated vertices among these components and call them
+\emph{parts}. Throughout a part $C$, the unordered pair $P(v)$
+is constant, denoted $P_C$. The two orders of this pair give a
+bipartition; every edge internal to a part is mutual.
+If two different parts are adjacent, their colour pairs are
+different. An edge between them supports one dependency arc if
+their pairs share a colour, and no arc if they are disjoint.
+
+\subsection{Contracting and suppressing}
+Contract each part, deleting loops and merging parallel edges,
+to get a connected simple outerplanar graph $Q$. This
+contraction is legitimate because the parts are connected.
+A singleton part has at least two neighbouring parts: to
+a fixed part all incident arcs have the same orientation,
+and both orientations are required. Call a singleton of
+$Q$-degree two a \emph{mark}. All edges from a mark to one of
+its two neighbouring parts are incoming and all to the other
+are outgoing in the dependency digraph. The colour pair of the
+mark comprises one colour from each of those two parts.
+There are at most two other colours among its neighbours, so
+a nonfree mark has actual degree two in $H$.
+
+No two marks are adjacent. For if $z\to t$ links two marks,
+$t$ is the unique blocker of $z$ and conversely $z$ is the
+unique blocker of $t$ in the reverse orientation. Both vertices
+must be nonfree and consequently have actual degree two;
+their dependency arcs then extend to a chain. Adjacency of two
+marks without an arc is impossible by the two-part description.
+Suppress the independent set of marks in $Q$, replacing each
+length-two passage through a mark by an edge between its two
+neighbouring parts and simplifying the graph. Write $J$ for
+the resulting connected outerplanar graph. Equivalently,
+contract each mark to one of its two unmarked neighbours.
+If $J$ has only one vertex, no mark was possible (each has
+two distinct neighbours), so $H$ is a single part. Every vertex
+is then free, and the smaller of its two initial-colour classes
+can serve as $W$ with the other class as $U$: every member of
+$U$ waits only on $W$. This contradicts our assumption.
+
+Hence $J$ has at least two vertices. A finite connected
+outerplanar graph of order at least two has a non-cut vertex
+of degree one or two. For a bridge end block its outer
+endpoint suffices; in a two-connected end block, triangulating
+its outer boundary polygon yields a vertex of degree two other
+than the attachment. A sole block is treated in the same way.
+Choose such a vertex of $J$ and let $C$ be the corresponding
+part of $H$. There are $t=1$ or $t=2$ outside groups, indexed
+by the neighbours $X$ of $C$ in $J$; a group consists of
+its part $X$ and every mark on a bypass $C-z-X$ in $Q$.
+Groups are disjoint and connected. Every neighbour of $C$
+outside $C$ belongs to exactly one group. Put $O=V(H)\setminus C$.
+The non-cut property gives connectivity of $H[O]$:
+lift the paths in $J-C$ through the connected parts and marks,
+and reattach marks incident with $C$ at their other neighbours.
+The same reasoning gives connectivity of $H[O\setminus\{z\}]$
+for each mark $z$ adjacent to $C$.
+
+There are two additional elementary restrictions on these groups.
+If $t=2$, at most one mark runs between $C$ and a fixed $X$:
+otherwise the two bypasses and a path through the other
+neighbour in $J-C$ would furnish a $K_{2,3}$ minor in $Q$.
+No such restriction on the number of marks is assumed when
+$t=1$. Also, if a vertex $v\in C$ touches both groups, no
+component of $H[C\setminus\{v\}]$ touches both. To see this,
+use the connectivity of $J-C$ to join the two outside groups
+by a path in $H[O]$ and enlarge one group along this path,
+keeping them disjoint. The two joined groups, the vertex $v$,
+and such a component of $C-v$ would be four pairwise adjacent
+disjoint connected sets, giving a $K_4$ minor. The excluded
+minors $K_4,K_{2,3}$ cannot occur in an outerplanar graph.
+Here a touch means an edge of $H$, irrespective of whether it
+carries a dependency arc.
+
+\subsection{Contact counts}
+For $v\in C$ and an outside group indexed by $X$, let $q_X(v)$
+be its number of neighbours in that group, $c_X(v)$ the number
+of distinct colours in the endpoint pairs of those neighbours
+outside $P_C$, and $h_X(v)$ the number of incident dependency
+arcs along those edges. We record the inequalities used below:
+\begin{align}
+ c_X(v)&\leq 2,\
+ c_X(v)&\leq q_X(v)+1,\
+ c_X(v)+h_X(v)&\leq q_X(v)+1\quad(t=2).
+ \label{eq:counts}
+\end{align}
+If $q_X=0$ the counts are zero. All other colours in the
+group's contacts lie in $P_X$, because marks use one colour
+from $P_C$ and one from $P_X$. A positive surplus
+$c_X-q_X>0$ can therefore occur only for a single direct
+neighbour with a disjoint pair $P_X$, which supplies no arc.
+For the third inequality: if $P_X$ intersects $P_C$ then
+$c_X\leq1$ and $h_X\leq q_X$. Otherwise only a mark can
+carry an arc, and there is at most one mark when $t=2$.
+For $q_X=1$ the two entries at that neighbour give at most
+two in the sum $c_X+h_X$; for $q_X\geq2$ the sum is at most
+three. These observations prove \eqref{eq:counts}.
+
+If $C$ were a singleton, its degree in $Q$ would be at least
+three (otherwise it would have been marked). There must be a
+mark touching it, for otherwise its degree in $J$ would be
+the same as in $Q$. On that edge the singleton is the mark's
+unique blocker in one orientation. It is therefore nonfree.
+Reverse the endpoints if necessary so that this mark $z$ waits
+uniquely on the singleton $v$. Then $v$ is nonfree, and $v$ has
+at least two outgoing dependency arcs: one exists by strong
+connectivity, and if it were unique there would be a chain
+starting at $z$. Neither outgoing arc ends at $z$, since the
+edge $zv$ is not mutual. Together with the arc $z\to v$ this
+gives at least three distinct incident dependency arcs.
+Non-freeness and $c_X\leq2$ force $t=2$, since its degree in
+$H$ is at least three. Writing $d=\sum_X q_X$, non-freeness
+and \eqref{eq:counts} now give
+\[
+ d\leq |F(v)|\leq\sum_Xc_X(v),\qquad
+ \sum_X h_X(v)\leq d+2-\sum_X c_X(v)\leq2,
+\]
+a contradiction. Thus $C$ has at least two vertices.
+
+\section{Freeness and end blocks of the exposed part}\label{sec:ear}
+Let $k_C(v)$ be the degree of $v$ within $C$. All internal
+neighbour pairs equal $P_C$, so a nonfree vertex satisfies
+\begin{equation}\label{eq:degree}
+ k_C(v)\leq \sum_X (c_X(v)-q_X(v)).
+\end{equation}
+Each term is at most one, as established above. In particular
+$k_C(v)\leq2$. We need three further consequences, proved
+below: every non-cut vertex of $H[C]$ is free, all vertices
+of internal degree at least three are free, and every leaf
+of $H[C]$ has a free neighbour.
+
+\subsection{Vertices of degree two or more}
+If a nonfree vertex $v$ has $k_C(v)=2$, both groups must be
+present and both have surplus one. The two contacts are
+therefore single, direct, and without dependency arcs.
+The corresponding $P_X$ are disjoint from $P_C$.
+Since $C$ is proper, strong connectivity requires arcs to
+and from $C$; these must pass through marks, one in each
+group and with opposite directions. Neither mark touches
+$v$. If $C-v$ were connected, it would meet both groups,
+in contradiction to the $K_4$ restriction. Since $v$ has
+two neighbours in $C$, deletion gives exactly two components,
+one visiting each group. Neither can be a singleton $u$:
+the mark in its group would have $u$ as its unique blocker
+in one orientation, hence $u$ would be nonfree. But its only
+group has an arc contact, so cannot give positive surplus
+in \eqref{eq:degree}, contradicting $k_C(u)=1$.
+Therefore every nonfree internal degree-two vertex is a cut
+vertex and has no leaf neighbour. Higher internal degrees
+are already forbidden by \eqref{eq:degree}.
+
+\subsection{Leaves}
+Suppose a leaf $v$ of $H[C]$ is nonfree, with sole internal
+neighbour $w$. At least one outside group has positive surplus.
+It contributes no arcs. There can be at most one external
+arc at $v$: with two groups the other group has nonnegative
+surplus, and \eqref{eq:counts} yields at most one arc for that
+group. With one group there is no external arc. Consequently,
+in at least one orientation $w$ is the unique blocker of $v$,
+because the internal edge is mutual. Thus $w$ too must be
+nonfree. It cannot have degree two internally (such a
+vertex has no leaf neighbour), nor degree at least three.
+It follows that $C=\{v,w\}$.
+
+If one of $v,w$ had no external arc, the other has at most
+one external arc by the just-proved leaf estimate. In the
+orientation missing that external direction it would wait
+only for its partner, which in turn waits only for it;
+this is a chain. Both must therefore have an external arc.
+Each has both an arc group and a distinct positive-surplus
+group, hence both touch both groups. This is forbidden by
+the $K_4$ restriction. The two-vertex case has been excluded,
+so no leaf is nonfree. For parts with at least three vertices
+every leaf's neighbour has internal degree at least two;
+it is free by the degree-two and higher-degree conclusions.
+For the part of size two the preceding argument shows both
+vertices free. This completes all three freeness assertions.
+
+\subsection{Two exit witnesses}
+We claim that there must be two distinct non-cut vertices
+$v,w$ of $H[C]$, each with at least one exiting and one entering
+arc across the boundary of $C$. The two outside neighbours of
+such a vertex are distinct, since an external edge is never mutual.
+
+A leaf has an entering and a leaving external arc: if one
+is missing, in that orientation its sole internal neighbour
+is its unique blocker, contradicting the freeness of that
+neighbour. If $C$ has a cut vertex, choose two distinct
+terminal blocks of $H[C]$ (end blocks in its block-cut tree).
+A bridge block gives its leaf. Any other terminal block $B$
+has an outer boundary cycle containing all of its vertices;
+it is an even cycle because the part is bipartite. Its
+unique attachment is $r$. All vertices of $B$ are free:
+the non-attachment vertices are non-cut in $C$, and the
+attachment has internal degree at least three.
+Let $U$ be the side of the bipartition opposite $r$ and
+$W$ the side containing $r$, so $|W|=|U|$. If no
+vertex of $U$ waits on the outside of $C$, then every one of
+them is private to $W$ (all of its internal neighbours are
+in $B$ and it has an internal neighbour). This supplies
+a boundary, forbidden by assumption. Apply this in both
+orientations. In each, some vertex of $U$ has an arc
+to $O$ in that orientation.
+
+A connected set outside a cycle of length at least four in an
+outerplanar graph can touch at most two cycle vertices,
+consecutive on the cycle if there are two. Indeed, two
+nonconsecutive contacts create three internally disjoint
+paths of length at least two between the contact vertices,
+using the two cycle segments and the connected outside set,
+giving a $K_{2,3}$ minor. Three contacts would include
+two nonconsecutive ones. Since $H[O]$ is connected,
+the two contacts just obtained in $U$ must be the same
+vertex (two distinct vertices in the same bipartition class
+are nonconsecutive). It is a non-cut vertex of $C$ and
+has both external arc orientations. The two terminal blocks
+give distinct such witnesses. If $C$ itself is two-connected
+with at least three vertices, use its even boundary cycle,
+first taking either side as $U$ and then the other. All
+vertices are free and the same reasoning yields two distinct
+witnesses from opposite sides. For a part of size two,
+both vertices are leaves. This proves the claim.
+
+\subsection{The contact contradiction}
+The two witnesses $v,w$ are free. Suppose $v$ touches a mark $z$.
+The mark must also touch another vertex in $C$, since otherwise
+$v$ would be its unique blocker in one direction. By construction
+both $H[C-v]$ and $H[O-z]$ are connected. The four connected,
+pairwise disjoint sets
+\[
+ \{v\},\qquad\{z\},\qquad C\setminus\{v\},\qquad O\setminus\{z\}
+\]
+are pairwise adjacent: $v$ has an internal and another external
+neighbour, $z$ attaches to $C-v$ and its other part, and $w$
+has an external neighbour different from $z$. Together these
+give a $K_4$ minor. Thus neither witness touches a mark.
+Their external arcs must use direct contacts in distinct groups,
+because an adjacent outside part can share only one of the
+two colours in $P_C$ and hence contributes at most one of the
+required orientations at a fixed vertex. Both witnesses touch
+both groups. The connected set $C-v$ contains $w$ and meets
+both groups, which is again forbidden by the $K_4$ restriction.
+The contradiction completes the proof of Lemma~\ref{lem:boundary}.
+
+\begin{proof}[Proof of Corollary~\ref{cor:ordinary}]
+Apply Theorem~\ref{thm:list} to the uniform palette, since
+$k\geq\Delta(G)+2$. The matching lower bound is
+\cite[Proposition~3(3)]{CCC}. For clarity, the reason for the
+extra matching moves in that bound is that each vertex of a
+suitably chosen pair of colourings must change its colour,
+and on every edge of a maximum matching the colours at its
+endpoints must be swapped. The first endpoint of such an edge
+to change needs an intermediate colour. The matching edges
+are disjoint, so the moves count independently, giving
+$n+\mu$. The published construction supplies the required
+colourings in the outerplanar case; our formal development
+also constructs these endpoints.
+\end{proof}
+
+\section{Formal verification and proof map}
+The accompanying Lean~4 source proves the above upper bound
+without a computational bound on the size or degree of the
+graph. It uses the ordinary characterization of outerplanar
+graphs by a circular vertex order without alternating endpoints
+of two edges. The formal predicate \texttt{Circular G} expresses
+exactly this: if $i<j<k<\ell$ are ranks in a circular order,
+the chords joining $i,k$ and $j,\ell$ cannot both be edges.
+Any finite outerplanar graph admits such an order (draw it in
+a closed disc with all vertices on its boundary); conversely
+the noncrossing chords provide an outerplanar drawing.
+Disconnected components can be placed on consecutive sectors
+of the boundary.
+
+The source namespace is \texttt{AutoMath.OuterplanarRecolouring}.
+A matching is encoded by an involution on \texttt{Fin n} which
+swaps adjacent vertices and fixes the rest. Its number of moved
+vertices is twice the matching size; the maximum is attained by
+finiteness, with the identity always available. Proper list
+colourings and routes are represented on a finite active set.
+The route records legality at every state and exactly one
+changed vertex at each move. The root declaration is
+\begin{center}
+\texttt{listBoundAtMaximum}.
+\end{center}
+It supplies an attained maximum matching size before the
+palette, lists and endpoints are quantified over, so this
+matching number is independent of the chosen lists.
+The separate declaration \texttt{solution} gives the
+ordinary-colouring statement, including the lower bound.
+
+For orientation in the formal source, the following names in
+the namespaces of the corresponding files identify the essential
+steps (the full case analysis is in the accompanying Lean modules).
+{\raggedright\small
+\begin{itemize}
+\item \texttt{OuterplanarPayment}: \texttt{privateMatching},
+      \texttt{pairRepresentatives}, \texttt{parkAndSettle};
+      these implement the Hall reduction, the two-ended
+      retirement and the matching cost.
+\item \texttt{OuterplanarListRecolouring}: \texttt{settleChain},
+      \texttt{splitPayment}, \texttt{paidOfGroups},
+      \texttt{Boundary.group}, \texttt{listBoundOfBoundary}.
+\item \texttt{OuterplanarDigon}, \texttt{OuterplanarQuotient},
+      \texttt{OuterplanarContraction}, \texttt{OuterplanarSuppression}:
+      contraction of connected fibres, preservation of the
+      noncrossing order, independence of marks and lifting
+      of deletion connectivity.
+\item \texttt{OuterplanarEar}, \texttt{OuterplanarSingletonEar},
+      \texttt{OuterplanarEarDegree}, \texttt{OuterplanarLeafPair},
+      \texttt{OuterplanarLeafNeighbour}: selection of an ear,
+      contact counts, the nonfree internal-degree bound and
+      the leaf-neighbour conditions.
+\item \texttt{OuterplanarEndBlock}, \texttt{OuterplanarTerminalSelection},
+      \texttt{OuterplanarExitContacts}, \texttt{OuterplanarBoundary}:
+      terminal block exit witnesses, impossibility of simultaneous
+      contacts and discharge of the structural obligation.
+      In particular \texttt{Ear.partFree} and
+      \texttt{Ear.not\_partFree} give opposing assertions
+      under the counterexample hypotheses.
+\item \texttt{OuterplanarRecolouring}:
+      \texttt{support\_card\_twice},
+      \texttt{existsMaximumMatchingSize}, and the two final
+      theorems; \texttt{OuterplanarSwapColours} and
+      \texttt{OuterplanarSwapDistance} give the ordinary lower bound.
+\end{itemize}
+}\par
+
+The checked source revision is
+\begin{center}\small\texttt{e91a6e4daeeb606ab7e9d22f2c0b9fff258574af}.\end{center}
+The proof of \texttt{listBoundAtMaximum} and the proof of
+\texttt{solution} use only the standard Lean axioms
+\texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}; the root module and its transitive local
+dependencies were independently recompiled without reusing local
+proof artefacts. The ancillary reproduction guide specifies the
+toolchain and Mathlib revision, and enables both theorem statements
+and their axiom dependencies to be inspected explicitly.
+
+\section{Scope and methods}
+The result neither replaces the upper bound by an equality
+for every list assignment nor extends it to correspondence
+colourings, where edges can forbid edge-specific pairs of
+colours rather than just equality. The List Conjecture for
+general planar graphs is not resolved here.
+There is no claim that $\Delta(G)+2$ is the least stability
+threshold for an individual outerplanar graph.
+
+AI systems were used to develop the argument, implement the
+formal proof, perform independent proof and literature checks,
+and assist with exposition. The intended mathematical evidence
+is the pinned, machine-checked proof and the explicitly scoped
+statements above; the manuscript has not undergone journal
+peer review. Searches of existing publications and publicly
+available preprints cannot establish priority.
+
+\begin{thebibliography}{9}
+\bibitem{CCC}
+S. Cambie, W. Cames van Batenburg, and D. W. Cranston,
+\emph{Optimally reconfiguring list and correspondence colourings},
+European J. Combin. \textbf{115} (2024), 103798.
+\href{https://arxiv.org/abs/2204.07928}{arXiv:2204.07928v3}.
+\bibitem{DM}
+L. De Meyer, \emph{Optimal List Recoloring of Subcubic Graphs and
+Complete Multipartite Graphs}, Discrete Math. \textbf{349} (2026),
+115155. \href{https://arxiv.org/abs/2501.03748}{arXiv:2501.03748v3}.
+\bibitem{CVBlarge}
+W. Cames van Batenburg, \emph{Large diameter for
+$(\Delta+2)$-colouring reconfiguration}, preprint, 12 November 2026.
+\href{https://arxiv.org/abs/2611.17022}{arXiv:2611.17022v1}.
+\bibitem{CVBstable}
+W. Cames van Batenburg, \emph{The stability threshold for colouring
+reconfiguration}, preprint, 24 December 2026.
+\href{https://arxiv.org/abs/2612.41364}{arXiv:2612.41364v1}.
+\end{thebibliography}
+\end{document}

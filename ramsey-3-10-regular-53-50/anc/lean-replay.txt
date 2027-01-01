@@ -1,0 +1,4 @@
+Fresh source replay: passed.
+Reviewed source revision: 5f5065c5568d5a193ed458ef9580e0f1c652a859
+Audited theorem axioms:
+AutoMath.Ramsey310Regular5350.exists_goodRoot: Classical.choice, Quot.sound, propext

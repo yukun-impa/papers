@@ -1,0 +1,5 @@
+Fresh source replay: passed.
+Reviewed source revision: e91a6e4daeeb606ab7e9d22f2c0b9fff258574af
+Audited theorem axioms:
+AutoMath.OuterplanarRecolouring.listBoundAtMaximum: Classical.choice, Quot.sound, propext
+AutoMath.OuterplanarRecolouring.solution: Classical.choice, Quot.sound, propext

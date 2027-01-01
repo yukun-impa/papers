@@ -1,0 +1,4 @@
+AutoMath/Cwc1889Opposite.lean
+AutoMath/Cwc1889Completion.lean
+AutoMath/Cwc1889Extras.lean
+AutoMath/Cwc1889Twelve.lean

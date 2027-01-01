@@ -1,0 +1,4 @@
+Fresh source replay: passed.
+Reviewed source revision: 84dc483d404ebde4820ca0b2957bba52f5fcaf3e
+Audited theorem axioms:
+AutoMath.SignedPaleyDisks.solution: Classical.choice, Quot.sound, propext

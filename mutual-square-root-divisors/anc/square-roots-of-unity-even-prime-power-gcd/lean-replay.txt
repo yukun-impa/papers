@@ -1,0 +1,4 @@
+Fresh source replay: passed.
+Reviewed source revision: bd6a56175babbe56cc1e71e0e642e5206718168c
+Audited theorem axioms:
+AutoMath.SquareRootsOfUnityEvenPrimePowerGcd.filter_eq_of_prime_power_gcd: Classical.choice, Quot.sound, propext

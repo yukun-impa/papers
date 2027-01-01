@@ -14,6 +14,13 @@ files needed to check its proofs or computations.
 | December 2026 | [Exact redundancy for Hamming-weight correction with five asymmetric errors](asymmetric-weight-five-sharp/main.pdf) | [`asymmetric-weight-five-sharp/`](asymmetric-weight-five-sharp/) |
 | January 2027 | [The sharp cutoff for monochromatic progressions of three squares under completely multiplicative signs](gyarmati-ruzsa-signs-sharp/main.pdf) | [`gyarmati-ruzsa-signs-sharp/`](gyarmati-ruzsa-signs-sharp/) |
 | January 2027 | [Exact Grundy and outcome preperiods for subtraction games with moves 4, 5, 10, 15t+14](subtraction-residue-fourteen/main.pdf) | [`subtraction-residue-fourteen/`](subtraction-residue-fourteen/) |
+| January 2027 | [Complementary-pair restrictions in binary constant-weight codes of length eighteen](cwc-18-8-9/main.pdf) | [`cwc-18-8-9/`](cwc-18-8-9/) |
+| January 2027 | [A local upper bound for length-twenty constant-weight codes retaining an affine section](cwc-20-6-6/main.pdf) | [`cwc-20-6-6/`](cwc-20-6-6/) |
+| January 2027 | [Optimal list recolouring of outerplanar graphs](outerplanar-list-recolouring/main.pdf) | [`outerplanar-list-recolouring/`](outerplanar-list-recolouring/) |
+| January 2027 | [A two-root reduction for the regular order-40 Ramsey graph case](ramsey-3-10-regular-53-50/main.pdf) | [`ramsey-3-10-regular-53-50/`](ramsey-3-10-regular-53-50/) |
+| January 2027 | [Switching homomorphisms of recursively glued quadrilateral disks into signed Paley plus](signed-paley-disks/main.pdf) | [`signed-paley-disks/`](signed-paley-disks/) |
+| January 2027 | [Prime-factor restrictions on mutual square-root divisors](mutual-square-root-divisors/main.pdf) | [`mutual-square-root-divisors/`](mutual-square-root-divisors/) |
+| January 2027 | [Distinct-column Zarankiewicz maxima on eight rows at widths 66–77](zarankiewicz-k44-simple/main.pdf) | [`zarankiewicz-k44-simple/`](zarankiewicz-k44-simple/) |
 
 These are preprints and have not been peer reviewed.
 

@@ -1,0 +1,4 @@
+Fresh source replay: passed.
+Reviewed source revision: b476ad6f7edd12801d08d3c3dc8a2d088a91fade
+Audited theorem axioms:
+AutoMath.SquareRootsOfUnityCofactor.length_le_three_cofactor: Classical.choice, Quot.sound, propext

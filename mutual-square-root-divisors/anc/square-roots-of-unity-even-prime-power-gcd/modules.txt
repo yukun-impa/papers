@@ -1,0 +1,16 @@
+AutoMath/Statements/SquareRootsOfUnityChains.lean
+AutoMath/SquareRootsOfUnityComplement.lean
+AutoMath/SquareRootsOfUnityEvenSquare.lean
+AutoMath/SquareRootsOfUnityOddSquare.lean
+AutoMath/SquareRootsOfUnityIndexThree.lean
+AutoMath/SquareRootsOfUnityOddResidual.lean
+AutoMath/SquareRootsOfUnityJacobi.lean
+AutoMath/SquareRootsOfUnityOddM.lean
+AutoMath/SquareRootsOfUnityEvenResidual.lean
+AutoMath/SquareRootsOfUnityDescent.lean
+AutoMath/SquareRootsOfUnityQuartic.lean
+AutoMath/SquareRootsOfUnitySquareList.lean
+AutoMath/SquareRootsOfUnityEvenModuli.lean
+AutoMath/SquareRootsOfUnityThreePrimes.lean
+AutoMath/SquareRootsOfUnityPrimePowerGcd.lean
+AutoMath/SquareRootsOfUnityEvenPrimePowerGcd.lean

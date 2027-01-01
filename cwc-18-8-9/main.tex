@@ -1,0 +1,76 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\setlength{\emergencystretch}{2em}
+\setlength{\textheight}{8.6in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title[Complementary sections of constant-weight codes]{Complementary-pair restrictions in binary constant-weight codes of length eighteen}
+\author{Yukun Zhao}
+\date{January 1, 2027}
+\begin{document}
+\begin{abstract}
+A binary constant-weight code of length eighteen, weight nine and minimum distance eight has at most 48 codewords if some ordered pair of coordinates admits eleven disjoint complementary-tail pairs in the $10$ section. With twelve such pairs, we prove the stronger weighted bound $|C|+3m\le48$, where $m$ counts the remaining words outside the $01$ section. We characterize the case $|C|=48$ when twelve pairs are present. The proofs are formalized in Lean~4; no unrestricted bound on $A(18,8,9)$ is improved.
+\end{abstract}
+\maketitle
+\section{Statement}
+Write $A(n,d,w)$ for the maximum number of binary words of length $n$ and weight $w$ with pairwise Hamming distance at least $d$. For the parameters $(18,8,9)$, the tables of Brouwer \cite{Brouwer} record $48\le A(18,8,9)\le58$. Semidefinite upper bounds and related shortened Golay problems are discussed in \cite{KimToan,Ostergard}. In contrast to a universal upper bound, we study the effect of imposing a particular local configuration on a code.
+
+Fix any ordered pair of distinct coordinates. The two bits there form the prefix; the remaining sixteen bits, listed in a fixed order, form the tail. A complementary pair in section $10$ is a pair of words in that section with tails that are bitwise complements. All such pairs chosen below are disjoint as sets of words. Let $S$ be the selected words, $B$ the words of $C$ in section $01$, and $E=C\setminus(S\cup B)$. Put $m=|E|$.
+
+\begin{theorem}[Eleven pairs]\label{t:eleven}
+Suppose $C\subseteq\{0,1\}^{18}$ has weight nine and minimum distance at least eight. For any eleven disjoint complementary pairs in section $10$ of any ordered coordinate pair,
+\[
+ |C|\le48.
+\]
+If $|C|=48$, then $m\ge2$.
+\end{theorem}
+\begin{theorem}[Twelve pairs]\label{t:twelve}
+Under the same hypotheses, for any twelve disjoint complementary pairs,
+\[
+ |C|+3m\le48.
+\]
+Moreover $|C|=48$ if and only if $m=0$, $|B|=24$ and $C=S\cup B$.
+\end{theorem}
+
+\section{Proof reductions}
+We give a mathematical account of the certificate; the complete proofs, including the finite sign-vector deductions, are the accompanying Lean formalizations. Represent bits of a tail by $\pm1$, with $+1$ for a one bit. If a prefix has weight $k$, the tail sum is $2-2k$. If two different words have prefix distance $r$ and tails $u,v$, then
+\[
+ u\cdot v=16-2d_H(u,v)\le 2r.
+\]
+Testing a tail against both signs of a selected complementary pair constrains the absolute scalar product. Consequently the selected representatives are pairwise orthogonal, all have sum zero, and adjoining the constant row gives an orthogonal partial sign matrix. In the $01$ section each row has absolute inner product at most four with the representatives, whereas the remaining sections have bound two (and the tail sum there has absolute value at most two). This converts the combinatorial problem into a small orthogonal-complement packing problem.
+
+\subsection{Twelve orthogonal representatives}
+The twelve representatives and the constant row extend by three sign rows to a square matrix of order sixteen. The completion uses integer column products and four sign triples of product one. The three added rows and their negatives define six signed centres, interpreted as tails of words in section $01$. Parseval's identity gives squared inner-product sum 256 over the sixteen rows.
+
+For a word in $B$, the constant-row coefficient is zero and the other twelve old coefficients have modulus at most four. Thus the three remaining coefficients have squared sum at least $256-12\cdot16=64$. The mod-four integrality of the coefficients implies that at least one has absolute value at least eight. Such a word lies within Hamming distance four of a signed centre. For a word in $E$, the squared sum of the old coefficients is at most $13\cdot4=52$, so the remaining sum is at least 204. Using the evenness of the added-row coefficients yields one coefficient of absolute value at least fourteen. Its tail lies at distance at most one from a signed centre.
+
+The six centres therefore cover the two sets of tails by balls: each can hold either one extra and no words of $B$, or at most four words of $B$. The former exclusion follows from the triangle inequality and tail distance at least six between distinct words; the latter follows from the distance-eight disjointness condition on two words in section $01$ whose tails lie within distance four of the same centre (each changes exactly four of the sixteen tail positions when two or more words occur). Assign each covered word to one centre. Counting their capacities proves
+\[
+ |B|+4m\le24.
+\]
+Since $|C|=24+|B|+m$, Theorem~\ref{t:twelve} follows, including its equality characterization.
+
+\subsection{Eleven orthogonal representatives}
+The eleven representatives and the constant row can be completed by four sign rows to an orthogonal sign matrix. The formal proof uses this completion and a four-dimensional signed-coordinate description of the new coefficients. The two estimates supplied by the completed-matrix argument are
+\[
+ |B|\le24,\qquad |B|+m\le26.
+\]
+For clarity, the first estimate is a parity refinement: the candidate $25$-word case forces a common unit coordinate among the new rows, which contradicts mod-four saturation. For the second, separate extras with a level-fourteen coefficient from the remaining mixed extras; the lemma bounding the former yields $|B|+4|E_{14}|\le32$. The remaining extras have absolute profile $(8,8,8,8)$ or $(10,6,6,6)$, and the mixed-case inequalities bound $|B|$ by 21 and $3|B|+10|E_{\rm mixed}|$ by 96 after a common rotation. The combined case analysis is implemented in the formal completion, parity and extras modules and yields the displayed joint bound without requiring a twelfth complementary pair.
+
+Now $|C|=22+|B|+m\le48$. Equality implies $|B|+m=26$ and hence $m\ge2$ by the first estimate. This proves Theorem~\ref{t:eleven}.
+
+\section{Scope and reproducibility}
+Theorem~\ref{t:eleven} excludes size-49 codes only when eleven disjoint complementary pairs occur in at least one ordered coordinate pair; codes lacking this configuration remain outside the result. Theorem~\ref{t:twelve} does not assert that any equality code is equivalent to a Golay-derived code. Neither proves a new unrestricted bound or constructs a new code. In particular, Theorem~\ref{t:eleven} does not imply that its extras form another complementary pair.
+
+The accompanying formal appendix contains the original definitions of the selected pairs, distance and weight, the orthogonal completions, the discrete estimates, and the final Lean declarations. The human-readable arguments above are proof outlines; the complete case proofs are in Lean. The theorem-to-declaration mapping is listed in the accompanying README.
+
+\section*{Methods and AI assistance}
+The results were found with AI tools and machine-checked in Lean~4 and Mathlib. AI systems assisted in the proof search, verification and preparation of this preprint; the formal source is supplied for independent checking. This is a preprint, not a peer-reviewed article.
+
+\begin{thebibliography}{9}
+\bibitem{Brouwer} A. E. Brouwer, Bounds for constant weight codes, table for $d=8$, $n=18$, $w=9$, \url{https://aeb.win.tue.nl/codes/Andw.html} (consulted 1 January 2027).
+\bibitem{KimToan} H. K. Kim and P. T. Toan, Improved semidefinite programming bound on sizes of codes, arXiv:1212.3467 (2012), \url{https://arxiv.org/abs/1212.3467}.
+\bibitem{Ostergard} P. R. J. \"Osterg\aa rd, The sextuply shortened binary Golay code is optimal, Designs, Codes and Cryptography \textbf{87} (2019), 341--347, \url{https://doi.org/10.1007/s10623-018-0532-z}.
+\end{thebibliography}
+\end{document}

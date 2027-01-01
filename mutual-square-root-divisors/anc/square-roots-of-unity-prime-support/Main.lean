@@ -1,0 +1,4 @@
+import AutoMath.SquareRootsOfUnityPrimeSupport
+
+#check AutoMath.SquareRootsOfUnityPrimeSupport.length_le_three
+#print axioms AutoMath.SquareRootsOfUnityPrimeSupport.length_le_three

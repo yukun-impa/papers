@@ -1,0 +1,6 @@
+import AutoMath.ZarankiewiczK44SimpleLateSteps
+
+#check AutoMath.ZarankiewiczK44Eight.simple_exact_66_75
+#print axioms AutoMath.ZarankiewiczK44Eight.simple_exact_66_75
+#check AutoMath.ZarankiewiczK44Eight.simple_late_small_iff
+#print axioms AutoMath.ZarankiewiczK44Eight.simple_late_small_iff

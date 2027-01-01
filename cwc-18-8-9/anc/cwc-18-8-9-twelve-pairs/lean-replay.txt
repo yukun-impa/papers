@@ -1,0 +1,4 @@
+Fresh source replay: passed.
+Reviewed source revision: c3001b3f5de8eca4c06ddcac34f5191345041ee6
+Audited theorem axioms:
+AutoMath.Cwc1889Twelve.twelve_pairs: Classical.choice, Quot.sound, propext

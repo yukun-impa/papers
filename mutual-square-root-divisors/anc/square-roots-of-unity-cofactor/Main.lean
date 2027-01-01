@@ -1,0 +1,4 @@
+import AutoMath.SquareRootsOfUnityCofactor
+
+#check AutoMath.SquareRootsOfUnityCofactor.length_le_three_cofactor
+#print axioms AutoMath.SquareRootsOfUnityCofactor.length_le_three_cofactor

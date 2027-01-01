@@ -1,0 +1,66 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\sloppy
+\emergencystretch=2em
+\title[A TWO-ROOT RAMSEY REDUCTION]{A two-root reduction for the regular order-40 Ramsey graph case}
+\author{Yukun Zhao}
+\date{January 1, 2027}
+\begin{abstract}
+Every triangle-free 9-regular graph on 40 vertices with independence number at most nine, if such a graph exists, admits a pair of nonadjacent roots whose common-neighbour count is two and whose two-root exterior has 22 vertices and 45--53 edges, or whose common-neighbour count is one and whose exterior has 21 vertices and 38--50 edges. We give a reduction using codegree counts, with the complete combinatorial proof in Lean 4. The result narrows a regular subproblem and does not determine $R(3,10)$.
+\end{abstract}
+\maketitle
+\section{The regular case}
+Write $N(v)$ for the open neighbourhood, $N[v]=N(v)\cup\{v\}$ for the closed one, and $c(v,x)=|N(v)\cap N(x)|$. Angeltveit \cite{angeltveit} gives the upper bound $R(3,10)\le41$ and discusses the remaining regular order-40 case. The lower bound $40$ is due to Exoo \cite{exoo}. Deletion of closed neighbourhoods is a standard device in computational and combinatorial reductions for Ramsey bounds; see Goedgebeur and Radziszowski \cite{gr}.
+\begin{theorem}
+Let $G$ be a simple triangle-free graph on 40 vertices with $\alpha(G)\le9$, regular of degree nine. There exist distinct nonadjacent vertices $v,x$ such that the induced graph $J=G-(N[v]\cup N[x])$ has $\alpha(J)\le7$, is triangle-free, and satisfies one of
+\[
+\begin{array}{c|c|c}
+ c(v,x)&|V(J)|& e(J)\\\hline
+ 2&22&45\le e(J)\le53\\
+ 1&21&38\le e(J)\le50.
+\end{array}
+\]
+\end{theorem}
+No assumption on maximum codegree or external enumeration of smaller Ramsey graphs is made. A good root is a vertex $v$ for which such an $x$ exists.
+\section{Counting framework}
+The first exterior $H=G-N[v]$ has 30 vertices, 99 edges and independence number at most eight. Indeed, $N(v)$ is independent and deletion of $N[v]$ removes $9^2$ edges from the original 180. For every $x\in H$,
+\[
+ d_H(x)=9-c(v,x),\qquad c(v,x)\ge1,\qquad\sum_{x\in H}c(v,x)=72.
+\]
+The inequality holds because otherwise $N(v)\cup\{x\}$ would be independent of size ten. Put $W_x=N(x)\setminus N(v)$; for $x\in H$ these vertices also lie in $H$ and $|W_x|=9-c(v,x)$. Deleting $N_H[x]$ removes the sum of the degrees of its neighbours in $H$, since they form an independent set. Consequently
+\[
+ e(J)=99-9(9-c(v,x))+\sum_{y\in W_x} c(v,y).
+\]
+The same deletion yields the order of $J$ and its independence-number bound, since an independent eight in $J$ together with $v,x$ gives ten.
+
+Call a pair of distinct vertices high when $c(u,w)\ge4$. Let $B$ be the set of high endpoints, $d^+(u)$ the number of high mates of $u$, $Q(u)$ its codegree-one partners, and $D(u)$ the vertices outside $N[u]$ with codegree three. There are at most nine partners of a root: at most one can have each given neighbour in common with the root, by the independent-set restriction.
+\section{Excluding universal failure}
+We use the following finite combinatorial consequences of assuming that no root is good. These are the supporting lemmas of the accompanying machine-checked proof.
+\begin{lemma}\label{lem:profile}
+Under universal failure there are at least fifteen high pairs. Every high endpoint $u$ has exactly two high mates, both of codegree four. Moreover $|Q(u)|=5$, $|D(u)|\le13$, and $W_x\subseteq D(u)$ for each $x\in Q(u)$. The codegree of any distinct pair is at most four.
+\end{lemma}
+\begin{proof}[Formal proof and outline]
+The underlying counts use the degree profile of $H$. Codegree-one partners correspond to degree-eight vertices, codegree-three vertices to degree-six vertices, and high mates to vertices of degree at most five. The two failed ceilings bound the local neighbourhood-degree sums of vertices of degree seven and eight. The lemmas \texttt{row}, \texttt{row\_eight}, \texttt{budget}, \texttt{four\_per\_edge}, \texttt{four\_total}, \texttt{isolated}, \texttt{full\_of\_zero} and \texttt{pay\_low} in \texttt{Ramsey310Regular5350} use the degree sum $198$ and the independence restriction in $H$ to establish \texttt{core\_profile}. In particular, when a failed root has two or more high mates, its total high excess $\sum_w(c(u,w)-3)$ over those mates is two, exactly five vertices have codegree one, and every neighbour row of these five lies entirely in degree-six positions of $H$. The codegree sum then bounds the number of such positions by thirteen. This is \texttt{high\_profile}.
+
+For nonemptiness and the global conclusion, the high-pair service count in \texttt{Ramsey310FourteenPairs} establishes at least fourteen pairs on universal failure and expresses the endpoint slacks plus duplicate-service excess as $6|\{\text{high pairs}\}|-80$. Here the served outside roots are the sets \texttt{outsideRoots} in the companion \texttt{Ramsey310TenPairs} module, and the exact slack and duplicate-service counts are \texttt{endpointSlack} and \texttt{counted}. When there are fourteen high pairs this slack identity and \texttt{other\_degrees} force at least six high endpoints with two high mates and four served outside roots (\texttt{saturation\_bound}). But a failed endpoint with two high mates can serve at most two outside roots, by \texttt{two\_mates\_le\_two}: the local profile makes every served row free in the sense of \texttt{freeRows}, and the two-mate inequality excludes three such rows. Thus fourteen pairs are impossible (\texttt{fifteen\_pairs}).
+
+Finally \texttt{min\_high\_degree} forces each high endpoint to have at least two high mates in the failure case. Applying the profile above yields exactly two mates, each contributing one to the excess and hence of codegree four. Non-high endpoints have all distinct-pair codegrees at most three by definition. The global cap follows (\texttt{forced\_caps}). All counting and auxiliary inequalities used here are formalized in the supplied Lean dependencies; no unchecked census is used.
+\end{proof}
+Suppose every root fails and choose any high endpoint $u$, whose existence follows from Lemma~\ref{lem:profile}. Its five codegree-one partners have eight-element rows $W_x\subseteq D(u)$. Choose one partner $x$. Among the other four, at most two are high mates of $x$. Select two distinct remaining partners $y,z$. Then $|W_x\cap W_y|,|W_x\cap W_z|\le3$.
+
+For eight-element sets $A,C$ contained in a set $D$ of size at most thirteen, $|A\cap C|\le3$ implies $|D|=13$, $A\cup C=D$, and $D\setminus A\subseteq C$. Applying this first with $A=W_x,C=W_y$ and then with $C=W_z$ proves that both $W_y,W_z$ contain the five-element set $D(u)\setminus W_x$. Hence $c(y,z)\ge5$, contradicting the global cap. This proves the theorem.
+\section{Prior work and limitations}
+The regular 30-vertex first exterior is the difficult 99-edge case noted by Angeltveit. Chen's public experiments \cite{chen}, notably lane D, round 24, use a maximum-three codegree restriction together with a singleton-defect count. Toledo's structural work \cite{toledo} obtains lower counts of codegree-two nonedges. The result here is existential pair selection in the regular setting without adding either a global cap or defect-count assumption. It neither constructs nor excludes any order-40 Ramsey graph. In particular neither family of resulting smaller exteriors is ruled out; the known interval $40\le R(3,10)\le41$ is unchanged.
+
+The formal theorem is \texttt{exists\_goodRoot} in \texttt{Ramsey310Regular5350}, with the definition of \texttt{GoodRoot} in \texttt{Ramsey310HighPairs}. It is proved in Lean 4 with Mathlib using only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. This note and its proofs were developed with AI assistance, including discovery, formalization, independent verification and drafting. The accompanying source is the complete formal proof; the narrative describes its counts and gives the final contradiction explicitly. This preprint has not been peer reviewed.
+\begin{thebibliography}{9}
+\bibitem{angeltveit} V. Angeltveit, $R(3,10)\le41$, \emph{Electron. J. Combin.} 32(4), P4.30 (2025), \url{https://doi.org/10.37236/12936}.
+\bibitem{exoo} G. Exoo, On two classical Ramsey numbers of the form $R(3,n)$, \emph{SIAM J. Discrete Math.} 2 (1989), 488--490.
+\bibitem{gr} J. Goedgebeur and S. P. Radziszowski, New computational upper bounds for Ramsey numbers $R(3,k)$, \emph{Electron. J. Combin.} 20(1), P30 (2013), \url{https://arxiv.org/abs/1210.5826}.
+\bibitem{chen} Z. Chen, public Ramsey $R(3,10)$ research repository, lane D, round 24, \url{https://github.com/jeffchen006/Ramsey-R3-10/blob/055ae277286b714bfcf92276c41029d677527f04/ralph/lanes/D/ROUND24.md}.
+\bibitem{toledo} C. Toledo, public notes on $R(3,10)$, \url{https://carlostoledo.co/r310/}.
+\end{thebibliography}
+\end{document}

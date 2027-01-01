@@ -1,0 +1,4 @@
+Fresh source replay: passed.
+Reviewed source revision: 6628d0c103975fba2a0c920fec7ed317ddca3295
+Audited theorem axioms:
+AutoMath.Cwc2066Section104.section_bound_104: Classical.choice, Quot.sound, propext

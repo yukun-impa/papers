@@ -1,0 +1,82 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,url}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\sloppy
+\emergencystretch=2em
+\title[DISTINCT-COLUMN ZARANKIEWICZ MAXIMA]{Distinct-column Zarankiewicz maxima on eight rows at widths 66--77}
+\author{Yukun Zhao}
+\date{January 1, 2027}
+\begin{abstract}
+For Boolean matrices on eight labelled rows with distinct columns and no all-one $4\times4$ submatrix, we give the exact maximum weight at all widths from 66 to 77. Among widths 68 through 75 a maximum matrix with a column of weight at most three exists precisely at 68, 72 and 75. A second result gives the sharp lower bound of twenty distinct three-face exchanges from every weight-328 matrix of width 74 whose column weights are at least four. Proofs use incidence bounds, finite normalized exclusions and explicit witnesses, checked in Lean 4.
+\end{abstract}
+\maketitle
+\section{Statements}
+Identify a column with its support in the labelled set $X=\{0,\ldots,7\}$. A simple support family $\mathcal F\subseteq 2^X$ contains no repeated supports, and has weight $w(\mathcal F)=\sum_{S\in\mathcal F}|S|$. It is legal when
+\[
+ L_Q=|\{S\in\mathcal F:Q\subseteq S\}|\le3
+ \quad\text{for every }Q\in\binom X4.
+\]
+This is equivalent to excluding an all-one $4\times4$ submatrix. Define $Z(n)$ as the maximum weight of a legal simple family of cardinality $n$.
+\begin{theorem}\label{th:values}
+For $66\le n\le77$,
+\[
+Z(n)=\begin{cases}
+4n+34&66\le n\le67,\\
+4n+33&68\le n\le71,\\
+4n+32&72\le n\le74,\\
+4n+31&75\le n\le77.
+\end{cases}
+\]
+For $68\le n\le75$, a maximum family having a support of size at most three exists if and only if $n\in\{68,72,75\}$.
+\end{theorem}
+The values are respectively 298, 302, 305, 309, 313, 317, 320, 324, 328, 331, 335, 339. The small-support assertion is existential, not a classification of all maxima.
+\begin{theorem}\label{th:ex}
+Let $\mathcal F$ be any maximum family at width 74 with all supports of size at least four. For each five-set $S\in\mathcal F$, replace $S$ by any three distinct four-subsets of $S$ not already in $\mathcal F$. The resulting families are all legal, have width 76 and weight 335, and their minimum support size equals four. There are at least 20 distinct resulting families, and exactly 20 for some such $\mathcal F$.
+\end{theorem}
+Here distinct families ignore column order but keep row labels fixed. No quotient by row permutations is taken.
+\section{Incidence bounds and the finite exclusions}
+The basic inequality is
+\[
+ \sum_{S\in\mathcal F}\binom{|S|}{4}=\sum_{Q\in\binom X4}L_Q\le210.
+\]
+It is the usual Zarankiewicz counting inequality. For unrestricted matrices it gives a Roman bound of $4n+\lfloor (210-n)/4\rfloor$ in this interval (see Tan \cite{tan}); repeated columns can attain values that exceed Theorem~\ref{th:values}. We additionally exploit injectivity of supports. In terms of the five-set columns, write $\mathcal T$ for their complements, a family of distinct triples. A quartet $Q'$ of complementary labels has load $\ell(Q')=|\{T\in\mathcal T:T\subseteq Q'\}|\le3$. A four-set support can be used only once and only when the complementary quartet has load less than three. Thus the number of allowed four-supports is bounded by the number of unsaturated quartet loads, not the sum of unused capacities.
+
+The proof combines the cost bound from the first inequality with the distinct-four-support constraint and pair-incidence inequalities. The details are in \path{ZarankiewiczK44DefectProfile}, \path{ZarankiewiczK44TailRigidity} and the width-specific modules. We record how the certificate reductions work. At width 72, to attain at least $4n+33$ for any $n\ge72$, the inequalities force $n=72$ and exactly 39 fours and 33 fives; other sizes are excluded by the cost and marked incidence bounds. (This is \texttt{SimpleSeventyTwo.profile}.) Each triple is in five quartets. If $\ell_j$ is the number of quartet loads equal to $j$, then $\sum_j\ell_j=70$ and $\sum_j j\ell_j=165$. Also
+\[
+ \sum_{Q'}\binom{\ell(Q')}{2}
+  = \sum_{A\in\binom X2}\binom{d(A)}2
+  \ge 9|\mathcal T|-168 =129,
+\]
+where $d(A)$ is the number of triples containing $A$. The inequality follows from $\binom d2\ge3d-6$ for nonnegative integer $d$ and $\sum_A d(A)=3|\mathcal T|$. Availability of 39 four-supports implies $\ell_3\le31$. Together these equations force $(\ell_0,\ell_1,\ell_2,\ell_3)=(3,0,36,31)$. This leaves exactly three empty quartets and no load-one quartet.
+
+For this pattern the finite exclusion in \path{ZarankiewiczK44ThreeHoles} uses normalized representatives of the three empty quartets. A vertex is encoded by its membership pattern in these three quartets. Reindexing vertices by those patterns (with the holes ordered up to permutation) reduces to a finite collection of systems on the 56 triples. Their Boolean variables indicate missing triples. Empty quartets force all four faces missing; every other quartet must contain one or two missing faces, since its load is two or three. The checked finite contradiction, with the transport to the original row labels in \texttt{ThreeHoleBridge}, excludes the pattern. This verifies the upper bound from width 72.
+
+At width 75 the corresponding residual profile has three empty quartets and precisely one of load one. The same normalized systems permit a single exceptional row: an ordinary quartet still has one or two missing faces, the allowed exception may instead have three. \path{ZarankiewiczK44OneException} excludes even this relaxed system, while \path{SimpleSeventyFive.translate} and \texttt{exclude\_one} certify that the normalization preserves the exception and all other constraints. Injectivity of the map from normalized four-sets to labelled four-sets ensures that the relaxation affects at most one row. This gives the upper bound $4n+31$ at and after width 75, using the adjoining larger-width incidence bound \texttt{simple\_upper\_ge\_76} for $n>75$.
+
+The earlier width-68 exclusion is supplied by the checked two-hole/three-hole reductions in \path{ZarankiewiczK44TwoHoleBridge}; earlier incidence bounds give the values at 66 and 67. Combining these upper arguments with the explicit mask witnesses in the width-specific files (rows indexed by bits, and complements listed by increasing triple-mask order), \texttt{simple\_exact\_66\_75} certifies attainment and upper bounds for every width 66 through 75. The finite systems and their elimination, including the normalized case coverage and correspondence to the original incidence constraints, are checked in Lean; they are not reliance on a numerical optimizer. The exact source files accompany this note.
+
+For width 76 and 77, use the width-74 weight-328 witness encoded by omission word 16028735615107407 in \path{ZarankiewiczK44TripleExchange}. Replace support mask 107 by the absent masks $75,99,105$ (or those three and 106). These are distinct four-faces of the five-set. The first exchange gains two columns and seven ones, the second gains three columns and eleven ones. Both are legal because any quartet added previously had load at most three, and removing its parent five frees one incidence; no other quartet load is increased. Their weights 335 and 339 attain the universal upper bounds. In each construction the mask predicates and the weights are verified by kernel reduction.
+\section{Small-support criterion}
+Deleting a support of size at most three from an optimal width-$n$ family gives a legal width-$(n-1)$ family. Thus its size is at least $Z(n)-Z(n-1)$. The values in Theorem~\ref{th:values} increase by four except at $n=68,72,75$, where they increase by three. The first implication follows immediately. At each of the three exceptional widths the preceding step increased by four, so every optimum at the preceding width uses only supports of size at least four. Append any three-set to that optimum; it is new and changes no quartet load, and its weight realizes the exact new maximum. This proves the second implication and gives the existential distinction in the theorem. The formal theorem is \texttt{simple\_late\_small\_iff}.
+\section{A sharp count of three-face exchanges}
+\begin{proof}[Proof of Theorem~\ref{th:ex}]
+The width-74 minimum-size-four hypothesis and the exact weight force the profile 42 fours, 32 fives, no larger supports, by \texttt{FaceExchanges.profile} and \texttt{MarkedCross.no\_six}; these are the formal incidence and marked-load lemmas of the supplied certificate. For each five-set $S$ let $b(S)$ be the number of its absent four-faces. Each allowed triple of faces yields a legal width-76 family of weight 335 as in the preceding construction, and the retained four-supports guarantee minimum support size four. Moreover the deleted support and three added supports are recovered uniquely from the differences between the output family and its fixed predecessor. Thus the exact output count is
+\[
+ \sum_{\substack{S\in\mathcal F\\ |S|=5}}\binom{b(S)}3.
+\]
+Every one of the $70-42=28$ absent quartets is saturated. Otherwise appending that four-support to the predecessor would give a legal width-75 family of weight 332, contradicting the maximum 331. Since absent quartets occur only within fives, each of these 28 quartets belongs to exactly three five-supports. Double counting gives $\sum_S b(S)=84$. Since $\binom b3\ge b-2$ for all nonnegative integers $b$, the exact count is at least $84-2(32)=20$.
+
+The explicit second width-74 witness, with omission word 8784139873060922 in the same triple-mask order, has 12 five-supports with $b=2$ and 20 with $b=3$. The conditions of the theorem and the count are certified by the declaration \path{TripleExchange.tight_spec}. This gives exactly 20 outputs and proves sharpness.
+\end{proof}
+\section{Comparison and scope}
+The ordinary Zarankiewicz problem allows repeated columns. Tan \cite{tan} uses a packing of 36 five-supports and Roman's incidence bound; public data of Canli \cite{canli} attain the ordinary maxima in the present range; the ordinary values at widths 76 and 77 are 337 and 341. Adapting these five-support families by removing selected fives and filling with distinct available quartets also gives sharp \emph{lower} bounds in the present restricted setting. In particular Canli's width-51 family, with a five from his width-35 file added where needed, supplies the lower values at 66--75; reductions of his width-44 data also give weights 335 and 339 at widths 76 and 77. We therefore credit these data for constructions obtainable by such adaptations. The distinct-column upper arguments and exchange theorem are the contributions considered here. General incidence improvements for ordinary Zarankiewicz numbers appear in Davies, Gill and Horsley \cite{dgh}; the complementary covering-design problem is also related to the covering catalogues of Applegate, Rains and Sloane \cite{ars}. Neither repeated-support values nor unrestricted-width classification follow from our exact bounded assertions.
+
+The formal statements are \texttt{simple\_exact\_66\_75} in \texttt{AutoMath.ZarankiewiczK44Eight}, \texttt{simple\_late\_small\_iff}, and \texttt{simple\_exact\_76\_77} in the same namespace. The last assertion includes the sharp transfer for every eligible predecessor. The complete formal proof and witness data are included in the accompanying Lean 4 files, checked with standard axioms only. AI tools assisted discovery, formalization, independent verification and writing. This is a preprint; the narrative describes the certificate and those parts of the argument that explain the reduction, with complete finite checks in the formal sources.
+\begin{thebibliography}{9}
+\bibitem{tan} J. Tan, An attack on Zarankiewicz's problem through SAT solving, arXiv:2203.02283v2 (2022), Theorem 2.2 and Table 1, \url{https://arxiv.org/abs/2203.02283v2}.
+\bibitem{canli} A. Canli, Quantavane Zarankiewicz/Ramsey cells, public repository and witnesses, \url{https://github.com/arhancanli/quantavane-zarankiewicz-ramsey-cells/blob/263c86da453927ff259a7886d2abbc52d6838627/zarankiewicz/tools/row8_construct.py}.
+\bibitem{dgh} S. Davies, P. Gill and D. Horsley, Improved upper bounds on Zarankiewicz numbers, \emph{Discrete Math.} 349 (2026), 114924, \url{https://arxiv.org/abs/2411.18842v2}.
+\bibitem{ars} D. Applegate, E. M. Rains, and N. J. A. Sloane, On asymmetric coverings and covering numbers, \emph{J. Combin. Designs} 11 (2003), 218--228, Table V. \url{https://neilsloane.com/doc/Me261.pdf}.
+\end{thebibliography}
+\end{document}

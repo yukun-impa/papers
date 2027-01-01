@@ -1,0 +1,4 @@
+import AutoMath.SquareRootsOfUnityFourPrimes
+
+#check AutoMath.SquareRootsOfUnityFourPrimes.length_le_four_odd_prime_powers
+#print axioms AutoMath.SquareRootsOfUnityFourPrimes.length_le_four_odd_prime_powers

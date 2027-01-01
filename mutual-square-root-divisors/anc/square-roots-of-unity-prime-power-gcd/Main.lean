@@ -1,0 +1,4 @@
+import AutoMath.SquareRootsOfUnityPrimePowerGcd
+
+#check AutoMath.SquareRootsOfUnityPrimePowerGcd.filter_eq_of_prime_power_gcd
+#print axioms AutoMath.SquareRootsOfUnityPrimePowerGcd.filter_eq_of_prime_power_gcd

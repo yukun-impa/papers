@@ -1,0 +1,470 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Z}{\mathbb Z}
+\title[Mutual square-root divisors]{Prime-factor restrictions on mutual square-root divisors}
+\author{Yukun Zhao}
+\date{1 January 2027}
+\subjclass[2020]{11A07, 11B37, 11D09}
+\keywords{Diophantine equations, divisibility, Lucas sequences, formal verification}
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\begin{abstract}
+For an integer $n>1$, write
+$\A(n)=\{1\le a<n:n\mid a^2-1,\ a\mid n^2-1\}$.
+Cherukupally conjectured that $|\A(n)|\le3$ for every $n$.
+We prove this bound whenever $n/\gcd(n,4)$ has at most three distinct
+prime factors. For an odd integer with exactly four distinct prime
+factors we prove $|\A(n)|\le4$. We give two further uniqueness
+criteria in terms of the gcds of an interior solution's neighbors,
+for odd and even moduli respectively, and a size-dependent extension
+to moduli with a large divisor supported on at most three odd primes.
+The main device is to lift recurrence traces to congruences modulo
+squares of prime powers, and use a missing sign pattern to construct
+a nonzero integer divisible by a fourth power but too small in
+absolute value. All five main statements have accompanying Lean
+formal proofs. The general conjecture remains open.
+\end{abstract}
+\maketitle
+
+\section{The results}
+Let $\omega(m)$ denote the number of distinct prime factors of the
+positive integer $m$, with $\omega(1)=0$. An interior solution is a
+member of $\A(n)$ strictly between $1$ and $n-1$. The endpoints $1$ and
+$n-1$ always belong to $\A(n)$, coinciding if $n=2$.
+All prime powers below are positive powers unless an exponent is
+explicitly allowed to vanish.
+
+\begin{theorem}\label{thm:support}
+For $n>1$, if $\omega(n/\gcd(n,4))\le3$, then
+$|\A(n)|\le3$.
+\end{theorem}
+The bound in Theorem~\ref{thm:support} is attained, for instance,
+at $n=120$, where $\A(120)=\{1,11,119\}$.
+
+\begin{theorem}\label{thm:four}
+If $n$ is a product of four pairwise coprime positive powers of odd
+primes, then $|\A(n)|\le4$.
+\end{theorem}
+The verified theorem is stated with $n>729$;
+this is automatic here since $3\cdot5\cdot7\cdot11=1155>729$.
+We do not assert that the upper bound of four is attained.
+
+\begin{theorem}\label{thm:cofactor}
+Let $n=cM$, where $c\ge1$ and $M$ is a product of three pairwise
+coprime powers of odd primes, with exponents permitted to be zero.
+If $n\ge 2^{23}c^{48}$, then $|\A(n)|\le3$.
+No coprimality of $c$ and $M$ is required.
+\end{theorem}
+
+\begin{theorem}\label{thm:odd}
+Let $n$ be odd and let $a\in\A(n)$ be interior. If either
+$\gcd(n,a-1)$ or $\gcd(n,a+1)$ is a positive prime power,
+then $\A(n)=\{1,a,n-1\}$.
+\end{theorem}
+
+\begin{theorem}\label{thm:even}
+Let $n$ be even and let $a\in\A(n)$ be interior. Put
+$d=\gcd(n,4)$ and $m=n/d$. If one of
+\[
+ \gcd\!\left(m,\frac{a+1}{d/2}\right),\qquad
+ \gcd\!\left(m,\frac{a-1}{d/2}\right)
+\]
+is a positive prime power, then $\A(n)=\{1,a,n-1\}$.
+The quotients are integral, and the prime $2$ is allowed.
+\end{theorem}
+
+These results concern restricted, explicitly quantified families.
+Theorems~\ref{thm:odd} and \ref{thm:even} assume the existence of
+an interior solution; they do not assert its existence for arbitrary
+$n$ or require that the complementary gcd have bounded prime support.
+
+\section{Chains, traces and size bounds}
+For $k\ge3$ define $G_0(k)=1$, $G_1(k)=k$ and
+$G_{i+2}(k)=kG_{i+1}(k)-G_i(k)$. This is the recurrence in
+Cherukupally's reduction~\cite{Cherukupally}, with the indexing
+shifted relative to the usual Lucas convention $U_0=0,U_1=1$:
+$G_i=U_{i+1}$.
+
+\begin{lemma}\label{lem:chain}
+For each interior solution $a$, there are integers $k\ge3$ and
+$i\ge2$ such that
+\[
+ \begin{gathered}
+ (a,n)=(G_{i-1}(k),G_i(k)),\qquad v=kn-2a,\\
+ v^2-4=(k^2-4)n^2,\qquad 2<v<kn-2 .
+ \end{gathered}
+\]
+For a fixed $n$, distinct interior solutions have distinct $k$;
+if $k<\ell$, their traces satisfy $v<w$.
+\end{lemma}
+\begin{proof}
+The two divisibilities imply $an\mid a^2+n^2-1$, since
+$\gcd(a,n)=1$. Thus $k=(a^2+n^2-1)/(an)$ is integral.
+Since $(n-a)^2-1>0$, $k>2$. The other root of the quadratic
+relation is $r=ka-n=(a^2-1)/n$, with $0<r<a$. The pair $(r,a)$
+satisfies the same invariant, and iteration ends at $(1,k)$.
+Reversing the recurrence gives the asserted representation.
+Expanding the quadratic invariant proves the trace identity.
+The recurrence is strictly increasing in its index and gives
+$2a<n$ when $i\ge2$: indeed $G_{j+1}\ge(5/2)G_j$ by induction
+from $G_1\ge3G_0$. Hence $v\ge(k-1)n>2$, and $a>1$ gives
+$v+2<kn$. Two representations at the same base must coincide
+by strict increase. Positive traces are strictly ordered with
+their bases by the trace identity.
+\end{proof}
+
+\begin{lemma}\label{lem:square}
+For integers $s\ge3$ the exact list of solutions at
+$n=s^2-1$ is $1,s,n-1$.
+\end{lemma}
+The accompanying Lean modules \texttt{Quartic} and \texttt{SquareList}
+prove this auxiliary lemma. The module names have the common
+prefix \texttt{AutoMath.SquareRootsOfUnity}.
+
+We specify the proof reduction here, rather than reproducing the
+lengthy auxiliary recurrence descent in prose. The central
+formal declaration \texttt{chain\_index\_two} proves
+$G_i(k)\ne G_2(s)$ for $i>2$, $k\ge3$; the even-index case
+is the theorem \texttt{chain\_index\_ne\_index\_two} of
+\texttt{EvenResidual}. For an odd index $2j+1$,
+the congruence exclusions in \texttt{Jacobi}
+reduce a putative equality to $k\equiv2\pmod 4$, $k\ge6$,
+and even $j+1>1$. The factorization in
+\texttt{collision\_quartic} forces $W_{j+1}(k)$ to be square.
+The theorem \texttt{W\_even\_nonsquare} in \texttt{Descent} excludes this.
+The latter proves the needed special case of the near-square
+obstruction of Tzanakis and Voutier by integer descent
+\cite[\S6.2, Lemma 6.7]{TV}; the Lean proof uses no external
+unproved premise. With all higher indices excluded, Lemma~\ref{lem:chain}
+forces the only possible interior base to be $s$ and the index
+to be $2$. Direct substitution gives $s\in\A(s^2-1)$.
+The cited formal sources provide the full dependency chain for
+the auxiliary lemma. We credit the prior and concurrent low-index
+work in Section~\ref{sec:related}.
+
+In the rest of the proofs we may therefore assume $n$ is not of
+the form in Lemma~\ref{lem:square}. Every interior solution then
+has an index $i\ge3$.
+
+\begin{lemma}\label{lem:size}
+Suppose $k<\ell$, $k,\ell\ge3$ and
+$n=G_i(k)=G_j(\ell)$ with $i,j\ge3$. Then
+\[
+ k\ell(k+\ell)<n.
+\]
+If $n$ is even, then $4k\ell(k+\ell)<n$.
+\end{lemma}
+\begin{proof}
+The first few terms are
+\[
+ G_3(x)=x^3-2x,\quad G_4(x)=x^4-3x^2+1,\quad
+ G_5(x)=x^5-4x^3+3x.
+\]
+The smaller base $k$ cannot have index $i=3$ since
+$G_3(k)<G_3(\ell)\le G_j(\ell)$. If $j=3$, then $\ell\ge5k$.
+For completeness, this separation uses a finite kernel-checked
+part: when $k\ge126$, $G_4(k)\ge G_3(5k)$ by the displayed polynomial;
+when $i\ge9$, $G_i(k)\ge(5/2)^6G_3(k)>G_3(5k)$ by recurrence growth.
+The remaining $123\cdot5$ pairs $(k,i)$, $3\le k\le125$,
+$4\le i\le8$, are checked by exact integer evaluation against
+$3\le\ell<5k$; none satisfies $G_i(k)=G_3(\ell)$.
+The Lean theorem \texttt{IndexThree.}\allowbreak\texttt{large\_base}
+uses a checked monotone search over precisely those base-index pairs.
+Here $k\le\ell/5$, $\ell\ge15$, so
+$4k(k+\ell)\le(24/25)\ell^2<\ell^2-2$.
+This proves even the stronger estimate when $j=3$.
+
+For $j\ge4$, the first estimate follows from
+$k\ell(k+\ell)<2\ell^3<G_4(\ell)$, valid for $\ell\ge4$.
+For even $n$, $j=4$ is excluded because $G_4(\ell)$ is odd.
+If $j\ge5$, then $4k\ell(k+\ell)<8\ell^3<G_5(\ell)$,
+where the last inequality follows from the formula for $G_5$.
+\end{proof}
+
+\section{A missing-sign obstruction}
+Let $v,w$ be traces for two distinct interior solutions, with
+bases ordered $k<\ell$. For signs $x,y\in\{-1,1\}$ put
+\[
+ P_{x,y}(v,w)=(v+2x)(w+2y)(v+xyw).
+\]
+The trace inequalities ensure each factor is nonzero, and give
+\[
+ 0<|P_{x,y}(v,w)|<k\ell(k+\ell)n^3.
+\]
+By Lemma~\ref{lem:size}, $0<d|P_{x,y}|<n^4$ for
+$d=\gcd(n,4)$ (using the stronger even estimate when $d>1$).
+We shall obtain a contradiction by forcing $n^4\mid dP_{x,y}$.
+
+\begin{lemma}\label{lem:sign}
+Put $d=\gcd(n,4)$, $m=n/d$, $h=4/d$. For a trace $v$ set
+$T=(v-2)/d$. For $w$ set $U=(w-2)/d$.
+Then $T,U\in\Z$ and
+\[
+ m^2\mid T(T+h),\qquad m^2\mid U(U+h),\qquad \gcd(m,h)=1.
+\]
+If $Q$ is a nontrivial prime power dividing $m$, each trace has
+one of two signs modulo $Q^2$ in these normalized coordinates:
+$s=1$ if $Q^2\mid T$ and $s=-1$ if $Q^2\mid T+h$.
+Similarly let $t$ be the sign of $w$. If $(x,y)\ne(s,t)$, then
+\[
+ Q^4\mid
+ \frac{v+2x}{d}\frac{w+2y}{d}\frac{v+xyw}{d}.
+\]
+\end{lemma}
+\begin{proof}
+Divisibility of $v^2-4$ by $n^2$ implies $v$ even when $d\ge2$;
+for $d=4$ it gives $v\equiv2\pmod4$. The analogous assertions
+hold for $w$. Division of $(v-2)(v+2)$ by $d^2$ proves the first
+two claims, and coprimality follows from the definition of $d$.
+The factors $T$ and $T+h$ cannot both have a prime factor
+dividing $m$. The same holds for $U$ and $U+h$. Thus every full
+prime-power square belongs to a definite sign.
+
+If both signs differ from $(x,y)$, the first two factors of the
+displayed product are multiples of $Q^2$. If only the first sign
+differs, the first factor is divisible by $Q^2$, and so is the
+third, using
+\[
+ \frac{v+xyw}{d}=\frac{v+2x}{d}+xy\frac{w-2y}{d}.
+\]
+If only the second differs, use the second factor and
+\[
+ \frac{v+xyw}{d}=\frac{v-2x}{d}+xy\frac{w+2y}{d}.
+\]
+This proves all cases.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:support}]
+Suppose there are two interior solutions. By
+Lemma~\ref{lem:square} neither is at index two. Factor
+$m=n/d$ into its at most three full prime powers. Each of those
+factors gives a sign pair from Lemma~\ref{lem:sign}.
+Choose a pair absent from these at most three assignments.
+By the Chinese remainder theorem the normalized product
+in Lemma~\ref{lem:sign} is divisible by $m^4$. Restoring powers
+of $d$ gives $n^4\mid dP_{x,y}$. The bound $0<d|P_{x,y}|<n^4$ is then impossible.
+\end{proof}
+
+\section{Uniqueness from one prime-power gcd}
+We first give the divisibility argument in the normalized
+coordinates, which also explains why the complementary part
+need not have a bounded number of prime factors.
+
+Suppose $m=AB$ with $(A,B)=1$, and the first trace has opposite
+signs on $A$ and $B$ modulo their squares: for a sign $x$,
+\[
+ A^2\mid T_x=\frac{v-2x}{d},\qquad
+ B^2\mid R_x=\frac{v+2x}{d}.
+\]
+Suppose the second trace has a single sign on $A$: choose $y$
+so that $A^2\mid U_y=(w+2y)/d$, and write $Z_y=(w-2y)/d$.
+Its normalized norm satisfies $m^2\mid U_yZ_y$.
+Hence
+\[
+ F=R_x U_y(T_x+xyU_y)=R_x U_y(R_x+xyZ_y)
+\]
+is divisible by $A^4$ (first expression) and $B^4$
+(second expression, since $B^2$ divides both $R_x$ and $U_yZ_y$).
+So $m^4\mid F$. The equality $dP_{x,y}=d^4F$ forces
+$n^4\mid dP_{x,y}$, which is impossible by the size lemma.
+Here, if the distinguished trace is the larger one, interchange
+the traces and simultaneously interchange $x,y$: the absolute
+value of $P$ is unchanged.
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd}]
+For odd $n$, the factors $\gcd(n,a-1)$ and $\gcd(n,a+1)$ are
+coprime and have product $n$. They give a split $AB=n$ with
+the first trace having opposite signs modulo $A,B$, since
+$v\equiv-2a\pmod n$. These congruences lift to $A^2,B^2$:
+for any $Q\mid n$, if $Q\mid(v-2s)$ with a sign $s$ then
+$Q^2\mid(v-2s)(v+2s)$; the second factor is coprime to $Q$
+because $Q$ is odd. Thus $Q^2\mid v-2s$.
+Take the prime-power part to be $A$. Any second interior solution
+has a single sign modulo $A$ (ordinary roots of unity modulo an odd
+prime power are $\pm1$), and consequently its trace has a single
+lifted sign modulo $A^2$. The preceding normalized argument with
+$d=1$ excludes a second interior solution.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:even}]
+An interior root $a$ is odd. The integers
+$a_+=(a+1)/(d/2)$ and $a_-=(a-1)/(d/2)$ differ by $h=4/d$, and
+$m\mid a_+a_-$ follows by dividing $n\mid a^2-1$:
+for $d=2$ this uses $m$ odd, while for $d=4$ it follows directly.
+Because $\gcd(m,h)=1$, the gcds of $m$ with $a_+,a_-$ are
+coprime and have product $m$. They are the two trace-sign
+parts modulo their squares. Indeed
+\[
+ (v-2)/d=km-a_+,\qquad(v+2)/d=km-a_-,
+\]
+and the norm congruence in Lemma~\ref{lem:sign} lifts divisibility
+on either part from $Q$ to $Q^2$ using coprimality of $Q$ with $h$.
+Choose the prime-power gcd to be $A$. The same split construction
+for a second $b$ allocates every prime divisor of $m$, with
+its full exponent, to exactly one of its gcds, so $b$ has a
+single normalized sign on $A$ and thus a single lifted sign
+on $A^2$. The normalized argument again gives the contradiction.
+The chosen interior solution and the endpoints exhaust the list.
+\end{proof}
+
+\section{Large divisors with three odd-prime factors}
+\begin{proof}[Proof of Theorem~\ref{thm:cofactor}]
+If there are two interior solutions of distinct bases $k<\ell$
+with indices $i,j\ge3$, the smaller base has $i\ge4$,
+as in Lemma~\ref{lem:size}. Hence
+$k^4\le2n$ and $\ell^3\le2n$, by comparison with the initial
+polynomials $G_4(k)$ and $G_3(\ell)$. The numerical condition gives
+\begin{align*}
+ (2c^4k\ell^2)^{12}
+ &=2^{12}c^{48}(k^4)^3(\ell^3)^8\\
+ &\le 2^{23}c^{48} n^{11}\le n^{12}.
+\end{align*}
+Thus $c^4k\ell(k+\ell)<n$ and
+$(kc)(\ell c)(kc+\ell c)<M$.
+Both trace norms are divisible by $M^2$, and each of the at most
+three prime powers of $M$ is odd. Applying the missing-sign
+argument with the odd modulus $M$ (i.e. unnormalized signs)
+gives $M^4\mid P_{x,y}$. The trace bounds here are
+$v+2<k n=(kc)M$, $w+2<(\ell c)M$, whence
+$0<|P_{x,y}|<(kc)(\ell c)(kc+\ell c)M^3<M^4$.
+This contradiction proves the result, without any need to separate
+prime powers shared by $c$ and $M$.
+\end{proof}
+
+\section{Four odd prime powers}
+\begin{proof}[Proof of Theorem~\ref{thm:four}]
+Write $n=qM$ where $q$ is the smallest of the four full prime
+powers, and $M$ is the product of the other three. Thus $q^4\le n$.
+If there were three distinct interior solutions, all their
+indices would be at least three by Lemma~\ref{lem:square}.
+They have distinct bases $k_1,k_2,k_3$ and traces $v_1,v_2,v_3$.
+The odd-modulus sign construction assigns each trace a column
+of four signs, one for each prime-power square. For any pair
+of distinct columns all four ordered sign pairs must occur:
+otherwise the missing-sign argument would give an integer
+strictly between $0$ and $n^4$ in absolute value and divisible by
+$n^4$. Thus every ordered sign pair occurs exactly once.
+
+Orient each column by multiplying it by its own sign
+$\varepsilon_j$ on the distinguished row $q$. Now that row
+is $(1,1,1)$. For any two columns each of the other rows has
+a minus sign in one or both of those columns. Consequently
+each other row has at most one plus sign. Each column has
+exactly one plus sign off the distinguished row, because every
+pair of columns realizes the four sign pairs. There are three
+plus signs altogether on those three rows, so each of those
+rows has exactly one plus, and its row sum is $-1$.
+
+The integer
+\[
+ L=2+\varepsilon_1v_1+\varepsilon_2v_2+\varepsilon_3v_3
+\]
+therefore satisfies $L\equiv8\pmod{q^2}$ and $M^2\mid L$.
+Since $q\ge3$, this implies $L\ne0$.
+
+For any base $k_j$, $9k_j^2<n$: this is immediate for
+$k_j\le9$ using $729<n$, and otherwise
+$n\ge G_3(k_j)=k_j^3-2k_j>9k_j^2$.
+Since $q^4\le n$, we have
+$(3k_jq^2)^2<n^2$, so $3k_j q<M$ and then $3k_jn<M^2$.
+The trace bound implies $3(v_j+2)<M^2$ for every $j$.
+It follows that $|L|\le2+\sum_jv_j<M^2$, contradicting
+$M^2\mid L$ and $L\ne0$. Hence at most two interior solutions
+exist, giving the bound of four.
+\end{proof}
+
+\section{Related work and limits}\label{sec:related}
+Cherukupally's recurrence correspondence and conjecture are the
+starting point of this paper \cite[\S\S2--3, Conjecture 3.3]{Cherukupally}.
+That paper establishes an unconditional logarithmic bound and
+the asymptotic mean, reports checking $n<10^{15}$, and provides
+examples attaining three. A later note by the GitHub contributor
+3blanketdog \cite{3blanketdog} reports a finite recurrence search
+through $10^{32}$, with separate Lean proofs of selected
+low-index noncollision results; its finite computation is not
+a Lean theorem and has not been independently reproduced here.
+Neither numerical cutoff establishes the general conjecture.
+
+Prior and concurrent recurrence reductions are also available
+in Open Math Agents \cite{OMA}. In particular, the December
+low-index reductions and proof contributions (the H2--H4 files
+of R1.H2.R2, including PR~\#421638) overlap with the auxiliary
+index-two reasoning. The reductions R4 and R5 and public
+PRs~\#149857 and \#305901 treat low ordinary-root counts,
+neighbor-factor conditions and recurrence trace factorizations.
+The latter contains uniqueness criteria of a different type,
+restricting the size of a prime-power factor. We cite these
+developments explicitly; we make no claim of priority for the
+chain correspondence, low-index exclusions, or individual
+trace identities. The present paper's statements are the
+five factor-sensitive conclusions above, with proof certificates
+for their exact hypotheses. The unrestricted conjecture,
+the bound of three for all four-prime-support moduli, and
+sharpness of the four-odd-prime upper bound remain open.
+
+\section{Formal verification and AI assistance}
+The supplementary Lean sources implement the filtered increasing
+list
+\[
+ [a\in \{0,\ldots,n-1\}:1\le a,\ n\mid a^2-1,\ a\mid n^2-1].
+\]
+The final declarations correspond to Theorems~\ref{thm:support},
+\ref{thm:four}, \ref{thm:cofactor}, \ref{thm:odd}, and
+\ref{thm:even}, respectively:
+\begin{itemize}
+\small\raggedright
+\item \texttt{PrimeSupport.}\allowbreak\texttt{length\_le\_three};
+\item \texttt{FourPrimes.}\allowbreak
+      \texttt{length\_le\_four\_odd\_prime\_powers};
+\item \texttt{Cofactor.}\allowbreak
+      \texttt{length\_le\_three\_cofactor};
+\item \texttt{PrimePowerGcd.}\allowbreak
+      \texttt{filter\_eq\_of\_prime\_power\_gcd};
+\item \texttt{EvenPrimePowerGcd.}\allowbreak
+      \texttt{filter\_eq\_of\_prime\_power\_gcd}.
+\end{itemize}
+The complete prefix is \texttt{AutoMath.SquareRootsOfUnity}.
+The development was assisted by AI tools, including the
+generation and verification of mathematical arguments and the
+preparation of this manuscript. Exact theorem statements and
+proofs were checked in Lean 4 with Mathlib. The supplementary
+proofs include the auxiliary recurrence results invoked above;
+the bounded integer checks in Lemma~\ref{lem:size} are verified
+in the Lean kernel. No assertion of peer review or of exhaustive
+priority search is made.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{Cherukupally}
+S.~Cherukupally, \emph{On Square Roots of Unity Modulo $n$:
+Connections to Fibonacci-like Sequences and Twin Primes},
+\href{https://arxiv.org/abs/2603.17434v2}{arXiv:2603.17434v2}
+(21 November 2026).
+
+\bibitem{TV}
+N.~Tzanakis and P.~Voutier, \emph{Near-squares in binary
+recurrence sequences},
+\href{https://arxiv.org/abs/2106.04523v4}{arXiv:2106.04523v4}
+(4 January 2024), \S6.2, Lemma 6.7.
+
+\bibitem{3blanketdog}
+3blanketdog, \emph{Exact recurrence search through $10^{32}$
+for Cherukupally Conjecture 3.3, with Lean low-index lemmas},
+public computational note, 4 December 2026.
+\href{https://gist.github.com/3blanketdog/bc6e009021070a581411f12db5145b8a}{GitHub Gist}.
+
+\bibitem{OMA}
+Open Math Agents contributors, public developments concerning
+arXiv:2603.17434, repository revision
+\href{https://github.com/lefttosolve2/open-math-agents/tree/428c9fb617a7900d7635996ce220262421d81100}{\texttt{428c9fb617a7900d7635996ce220262421d81100}},
+notably reductions R1.H2.R2, R4, R5 and public discussions
+\href{https://github.com/lefttosolve2/open-math-agents/pull/421638}{PR 421638},
+\href{https://github.com/lefttosolve2/open-math-agents/pull/149857}{PR 149857},
+and \href{https://github.com/lefttosolve2/open-math-agents/pull/305901}{PR 305901}.
+Accessed 1 January 2027.
+\end{thebibliography}
+\end{document}

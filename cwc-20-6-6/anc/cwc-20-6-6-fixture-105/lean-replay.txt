@@ -1,0 +1,4 @@
+Fresh source replay: passed.
+Reviewed source revision: 4271f34fd2b08daa140fe4d4c9d9c9df0134f25b
+Audited theorem axioms:
+AutoMath.Cwc2066Fixture.fixture_bound: Classical.choice, Quot.sound, propext

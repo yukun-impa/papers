@@ -1,0 +1,5 @@
+Fresh source replay: passed.
+Reviewed source revision: d26e7f735db7f89f7575faf371610c79acf09042
+Audited theorem axioms:
+AutoMath.ZarankiewiczK44Eight.simple_exact_66_75: Classical.choice, Quot.sound, propext
+AutoMath.ZarankiewiczK44Eight.simple_late_small_iff: Classical.choice, Quot.sound, propext

@@ -1,0 +1,4 @@
+Fresh source replay: passed.
+Reviewed source revision: f15718d366236b9baae4ad7c48b1980bc4daaf18
+Audited theorem axioms:
+AutoMath.SquareRootsOfUnityPrimeSupport.length_le_three: Classical.choice, Quot.sound, propext

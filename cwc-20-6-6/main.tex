@@ -1,0 +1,91 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title[Retained affine sections]{A local upper bound for length-twenty constant-weight codes retaining an affine section}
+\author{Yukun Zhao}
+\date{January 1, 2027}
+\begin{document}
+\begin{abstract}
+Let $V=\mathbb F_2^4$ and let $H$ be a family of 112 six-subsets of $V$, of zero vector sum, whose distinct members meet in at most three points and which covers every four-subset of nonzero sum. We show that a family of six-subsets of $V$ together with four additional points, whose distinct members meet in at most three points, contains at most 232 blocks if it retains at least 104 members of $H$ with no additional points. This includes a separate 105-block case and an exact application to a fixed section of a known code. The result is formalized in Lean~4 and does not improve the unrestricted upper bound for $A(20,6,6)$.
+\end{abstract}
+\maketitle
+\section{Definitions and results}
+The supports of a binary length-$n$, weight-$w$ code of minimum distance at least $d$ are $w$-subsets of an $n$-element set, with pairwise intersections of size at most $w-d/2$. We study the case $(n,d,w)=(20,6,6)$. Classical constructions and tables give the lower bound 232 \cite{BSSS}; Brouwer's online table records the interval $232\le A(20,6,6)\le276$ and lists a concrete code of 232 words \cite{Brouwer,Fixture}. Our theorem restricts a neighbourhood of an affine section, and is not a global improvement for this interval.
+
+Let $V=\mathbb F_2^4$, let $T$ be a set of four points disjoint from $V$, and call $H$ a section if it consists of 112 six-subsets of $V$ satisfying
+\begin{enumerate}
+\item every block has sum zero in $V$;
+\item distinct blocks intersect in at most three points;
+\item every four-subset of $V$ of nonzero sum is contained in some block.
+\end{enumerate}
+For any family $C$ of six-subsets of $V\sqcup T$ whose distinct blocks intersect in at most three points, define $d$ as the number of blocks of $H$ missing from $C$ (viewed as blocks avoiding $T$).
+\begin{theorem}[Seven missing blocks]\label{t:105}
+If $d\le7$, then $|C|\le232$.
+\end{theorem}
+\begin{theorem}[Eight missing blocks]\label{t:104}
+If $d\le8$, then $|C|\le232$.
+\end{theorem}
+The second theorem extends the first and incorporates its proof.
+
+\section{Proof outline: the seven-missing-block case}
+The formalization begins by using the section coverage axiom to count incompatible blocks. A six-block entirely in $V$ but outside $H$ excludes at least ten members of $H$. Thus for $d\le8$ the number of blocks of $C$ with empty tail is exactly $112-d$.
+
+Let $n_i$ count blocks of $C$ meeting $T$ in $i$ points. Split the one-tail blocks into covered blocks (their five-point head lies in a block of $H$) and exceptional blocks, with counts $s$ and $r$. Each covered head determines a unique missing block of $H$. Two different such heads within the same missing block would share at least four points; therefore $s\le d$. In the case $d\le7$, the blocker lemmas on exceptional heads show $r\le2$, and $d\ge4$ if $r>0$.
+
+Write $m=n_2+n_3+n_4$. For each pair of tail points, the possible four-subsets in the head that accompany that pair are constrained by the packing condition. Counting the six classes of such pairs gives
+\[
+ 4n_2+9n_3+12n_4\le480.
+\]
+For each fixed tail pair and head point, at most five blocks contain the resulting triple: the three-point remainders are pairwise disjoint in the seventeen remaining points. Thus the incidence count is at most $6\cdot16\cdot5=480$, while a block with $i$ tail points contributes $\binom{i}{2}(6-i)$.
+
+In particular $m\le120$ and
+\[
+ |C|=112-d+s+r+m.
+\]
+If $|C|\ge233$, then $r\ge1$, $m\ge119$ and $s\ge d-1$. Here $n_3=n_4=0$ by the weighted bound, and at least five of the six tail-pair projection classes have 20 head blocks (are full). A full class forms a $2$-$(16,4,1)$ design: any two distinct four-heads intersect in at most one point, so a class of 20 covers all 120 pairs exactly once.
+
+For each tail point $t$, let $q_t$ count the covered singleton heads at $t$. At least two full pair classes meet $t$. Their head designs cannot contain a common line, by packing. If $q_t>0$ the missing-block budget gives $q_t+6\le d$. The formal proof uses the fact that a full design having at most five nonzero-sum lines must have none, and that two all-zero-sum full designs cannot be disjoint; the latter is checked using the finite factorization configurations. Summing the resulting per-tail bounds gives
+\[
+ s=\sum_{t\in T}q_t\le4(d-6)<d-1
+\]
+in the remaining range with nonzero $s$ (for $d<6$ the individual bounds force $s=0$ directly). This contradicts $s\ge d-1$ and proves Theorem~\ref{t:105}.
+
+\section{Proof outline: the eighth missing block}
+It suffices to treat $d=8$. Now
+\[
+ |C|=104+s+r+m,\quad s\le8,\quad r\le3,\quad m\le120.
+\]
+The exceptional-head bound is obtained from the nine-blocker exclusion. When $m\ge119$, the joint-head restrictions force $s\le4$ and hence $|C|\le231$; for $m=118$ with $n_3>0$, the triangle and full-spoke arguments force $s\le6$, proving $|C|\le232$.
+
+Thus a counterexample must have $s=8$, $r=3$, $m=118$, $n_3=0$. Any four-tail word would force all six pair classes to have size at most 19: it contains all six tail pairs and contributes two head incidences to each pair, in addition to the four incidences per exact-pair block; thus 20 such blocks would violate the bound of 80. This would give $n_2\le114$ and contradict the weighted inequality when $m\ge118$. Hence also $n_4=0$ and $n_2=118$. There are six classes of maximum size 20, with total deficit two.
+
+Choose $w\in T$ maximizing $q_w$, where $\sum q_t=8$. The sum of $q$ at endpoints of any pair through $w$ is at least three (when $q_w=2$, every $q_t=2$). At least four pairs are full and only three avoid $w$, so one full pair meets $w$. The occupied-spoke lemma forbids a second full pair through $w$. Thus the other two pairs through $w$ have size 19, all three opposite pairs are full, and the full-triangle lemma bounds the sum of their $q$ by four. It follows that $q_w\ge4$.
+
+The final covered-head completion lemma examines the three incident projection sizes $(20,19,19)$ without presuming that the incomplete classes extend independently to arbitrary designs. It shows $q_w\le3$, using unique four-head completions and an exclusion of three old lines in disjoint projections. This final contradiction proves Theorem~\ref{t:104}. The proofs of the blocker, projection, common-line, and completion lemmas include exact finite calculations; their complete certificate is the accompanying Lean source.
+
+\section{An explicit section of the known code}
+Let $E$ be the supports of the 112 words beginning with $0000$ in the 232-word code listed in \cite{Fixture}, with the coordinate ordering fixed by the encoded fixture described below. The encoded test fixture in the formal source specifies the exact data (and also provides an independent definition should the online table be amended).
+
+\begin{corollary}[Fixed fixture]\label{t:fixture}
+If $C$ is any family of six-subsets of the twenty printed coordinate positions whose distinct members intersect in at most three points and $|C\cap E|\ge105$, then $|C|\le232$.
+\end{corollary}
+For this claim the first four printed coordinates are $T$. Label the last sixteen by the four-bit binary vectors numbered in order
+\[
+ 0,6,9,5,15,11,7,12,14,13,10,3,1,2,4,8.
+\]
+The formal fixture checks the encoded rows, bit ordering, head weights and sums, and pairwise intersections. The section condition follows from its zero sums and size: each triple of $V$ can be in at most four six-blocks. There are $\binom{16}{3}=560$ triples, and $112\binom63=2240$ incidences, so every triple occurs exactly four times. For a triple $S$, the twelve distinct extension points miss exactly the sum of $S$ outside $S$: no zero-sum block containing $S$ can also contain that sum. A four-set with nonzero sum therefore lies in a block. This proves the section condition, and Theorem~\ref{t:105} yields the corollary under relabelling. Theorem~\ref{t:104} also applies to this section once the retention condition is expressed in those coordinates.
+
+\section{Limitations and reproducibility}
+Nothing is proved here about a code retaining 103 or fewer of the specified section blocks, nor about a general code without a section. The result supplies neither a new construction nor a new unrestricted numerical bound. The 105-block theorem and its fixed-fixture specialization are part of the development of the stronger 104-block theorem, not separate unrestricted records. The proof outlines in this report explain the reductions; the complete formal deductions are in the annotated Lean files. See the accompanying README for the declaration map.
+
+\section*{Methods and AI assistance}
+The results were found with AI tools and machine-checked in Lean~4 and Mathlib. AI systems assisted with proof search, verification and writing; the formal source is supplied for independent checking. This is a preprint, not a peer-reviewed article.
+
+\begin{thebibliography}{9}
+\bibitem{BSSS} A. E. Brouwer, J. B. Shearer, N. J. A. Sloane and W. D. Smith, A new table of constant weight codes, IEEE Trans. Inform. Theory \textbf{36} (1990), 1334--1380; Section IX, Table X, \url{https://neilsloane.com/doc/Me153.pdf}.
+\bibitem{Brouwer} A. E. Brouwer, Bounds for constant weight codes, table for $d=6$, $n=20$, $w=6$, \url{https://aeb.win.tue.nl/codes/Andw.html} (consulted 1 January 2027).
+\bibitem{Fixture} A. E. Brouwer, concrete constant weight code for $(20,6,6)$, \url{https://aeb.win.tue.nl/codes/cwc/d6/i20.6} (consulted 1 January 2027).
+\end{thebibliography}
+\end{document}

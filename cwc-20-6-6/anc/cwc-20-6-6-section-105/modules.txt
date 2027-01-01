@@ -1,0 +1,11 @@
+AutoMath/Cwc2066SixLines.lean
+AutoMath/Cwc2066TailPairs.lean
+AutoMath/Cwc2066Translations.lean
+AutoMath/Cwc2066CommonLine.lean
+AutoMath/Cwc2066DeletedBlock.lean
+AutoMath/Cwc2066HeadBlockers.lean
+AutoMath/Cwc2066DeletionBound.lean
+AutoMath/Cwc2066Projection.lean
+AutoMath/Cwc2066Exceptional.lean
+AutoMath/Cwc2066EightBlockers.lean
+AutoMath/Cwc2066SectionBound.lean

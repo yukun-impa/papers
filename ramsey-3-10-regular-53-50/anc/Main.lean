@@ -1,0 +1,4 @@
+import AutoMath.Ramsey310Regular5350
+
+#check AutoMath.Ramsey310Regular5350.exists_goodRoot
+#print axioms AutoMath.Ramsey310Regular5350.exists_goodRoot

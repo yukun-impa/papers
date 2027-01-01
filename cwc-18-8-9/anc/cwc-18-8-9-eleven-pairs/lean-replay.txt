@@ -1,0 +1,4 @@
+Fresh source replay: passed.
+Reviewed source revision: f1ff50cb4117facb826473922f0a890f5646da0f
+Audited theorem axioms:
+AutoMath.Cwc1889ElevenBinary.eleven_pairs: Classical.choice, Quot.sound, propext

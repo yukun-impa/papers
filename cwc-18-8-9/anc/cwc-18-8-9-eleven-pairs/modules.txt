@@ -1,0 +1,13 @@
+AutoMath/Cwc1889Opposite.lean
+AutoMath/Cwc1889Completion.lean
+AutoMath/Cwc1889Extras.lean
+AutoMath/Cwc1889Twelve.lean
+AutoMath/Cwc1889Eleven.lean
+AutoMath/Cwc1889ElevenCompletion.lean
+AutoMath/Cwc1889ElevenParity.lean
+AutoMath/Cwc1889ElevenProduct.lean
+AutoMath/Cwc1889ElevenRotation.lean
+AutoMath/Cwc1889ElevenHits.lean
+AutoMath/Cwc1889ElevenBudget.lean
+AutoMath/Cwc1889ElevenExtras.lean
+AutoMath/Cwc1889ElevenBinary.lean

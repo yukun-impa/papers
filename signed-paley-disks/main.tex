@@ -1,0 +1,70 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,url}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\sloppy
+\emergencystretch=2em
+\title[SIGNED PALEY PLUS FOR GLUED DISKS]{Switching homomorphisms of recursively glued quadrilateral disks into signed Paley plus}
+\author{Yukun Zhao}
+\date{January 1, 2027}
+\begin{abstract}
+We prove that every edge signing of a graph obtained by gluing two recursively filled quadrilaterals along their entire rims has a switching homomorphism to the loopless signed Paley plus graph on ten vertices, for a family permitting hub fillings, opposite-corner splits and simple eight-step annuli. The proof is an inductive boundary invariant with finite annulus certificates verified in Lean 4. This is a restricted instance of the signed planar target conjecture, not a theorem for arbitrary planar graphs.
+\end{abstract}
+\maketitle
+\section{Definitions and theorem}
+The target $P$ has vertex set $\{0,\ldots,9\}$, no loops, and a sign on every pair of distinct vertices. Vertex 9 has all positive edges; the other nine vertices are arranged in a $3\times3$ grid with positive edges between distinct vertices in a common row or column and negative edges otherwise. This is the signed Paley plus graph of order ten (Figure 3 of \cite{bnrs}).
+
+A signing $\sigma:E(G)\to\{+1,-1\}$ admits a switching homomorphism to $P$ if there exist a map $f:V(G)\to V(P)$ and switches $s:V(G)\to\{+1,-1\}$ satisfying
+\[
+ f(a)\ne f(b),\qquad \sigma(ab)=s(a)s(b)\tau(f(a),f(b))
+ \quad(ab\in E(G)),
+\]
+where $\tau$ is the sign on $P$.
+
+Define a filled quadrilateral disk recursively with an ordered rim of four distinct vertices $r_0,r_1,r_2,r_3$, the rim edges included. Allowed operations are:
+\begin{enumerate}
+\item A hub is a fresh vertex joined to all four rim vertices, with no other vertices or edges besides the rim.
+\item After any dihedral reindexing of the rim, a split inserts a fresh middle vertex $z$ on a path between opposite corners $r_0,r_2$. It fills the rims $(r_0,r_1,r_2,z)$ and $(r_0,z,r_2,r_3)$ with disks sharing exactly $\{r_0,z,r_2\}$ as vertices. The two edge sets are united.
+\item An annulus surrounds a disjoint filled disk with ordered rim $t$. Choose an eight-step cyclic walk on $(\mathbb Z/4)^2$ beginning at $(0,0)$ and advancing exactly one coordinate by one at each step, four times in each coordinate, whose eight pre-step pairs $(i_j,k_j)$ are distinct. Include the outer rim, the inner disk and precisely the eight cross-links $r_{i_j}t_{k_j}$.
+\end{enumerate}
+A final graph is the union of two such disks with their whole rims identified in any of eight dihedral orders, and no other common vertices. Both recursive heights are finite, and may differ.
+\begin{theorem}
+Every signing of every graph in this family admits a switching homomorphism into $P$.
+\end{theorem}
+\section{Boundary invariant}
+A doubled label is $(a,\epsilon)$ with $a\in V(P)$ and $\epsilon\in\{\pm1\}$. Two labels have no admissible edge when their bases coincide; otherwise their edge-state is $\epsilon_1\epsilon_2\tau(a_1,a_2)$. Assigning doubled labels to the graph with prescribed edge-states is exactly the desired switching homomorphism. Encode signs by bits (negative is one); the labels' switches then act by exclusive-or.
+
+Normalize a rim by switching along the first three edges to make them positive. Its fourth sign gives its parity $p$. There are two opposite-corner pairs. For a normalized rim their ordered states are in $\{\mathrm{none},+,-\}^2$. Nine types occur for even parity and four for odd parity. Representatives of these types and five checked target automorphisms, with switching, give transport between all normalized rims of each type. The transport and reindexing are checked in \path{SignedPaleyDisksTransport} and \texttt{SignedPaleyDisksGlue}.
+
+A mask is a subset of the realizable diagonal types. The finite families used in the proof have eleven even masks and four odd masks. The invariant is stronger than the existence of one extension: for each signing of a disk, there is a single mask such that every normalized rim request whose type is selected by that mask extends into the disk. The underlying induction also records distinct rim vertices, inclusion of the rim edges, and membership of the endpoints of all edges in the vertex set. Thus the extension property pastes under the exact vertex-overlap conditions.
+
+For a hub the mask property is obtained by checking possible labels of its central vertex for every incident-sign pattern. For a split it is obtained by a finite table of child-mask requests: given a selected parent rim, choose one doubled label for the midpoint and compatible child requests. The extensions from the two inductive hypotheses agree at all three common vertices, including the midpoint. The signing at the rim can be normalized before the request and undone afterwards; equality at the overlap remains exact. The finite split implication and its pasting are the declarations \texttt{split\_extensions} and \texttt{DiskInvariant.split}, in the modules \texttt{SignedPaleyDisksSplit} and \path{SignedPaleyDisksRecursion}.
+\section{The annulus certificate}
+The annulus is the largest finite part of the proof. Of the 70 binary step words having four advances of each kind, 62 have distinct pre-step pairs. Reindexing reduces these to seven checked shapes. A simultaneous toggle of inner labels normalizes the first cross sign to positive. Each normalized cross-sign pattern is represented by one of 128 lanes.
+
+For each shape and pair of rim parities $(p,q)$, the table gives candidate inner labels indexed by the outer type $d$, the inner type $e$, and the lane. A table integer has twenty 128-bit planes, five for each of four inner labels. These are sufficient for labels on the twenty-element doubled domain. Write $V(d,e)$ for the 128-bit mask of lanes for which the decoded witness has the correct four inner rim edge-states, the correct two inner diagonal states, and the correct eight outer-to-inner edges when paired with the outer representative of type $d$. The mask is computed using bitwise intersection of these individual tests. The decoding lemma \texttt{decode\_sound} proves that a set bit implies the annulus witness property, rather than trusting the table generator.
+
+If $l$ is the mask promised by the inner disk, the available lane-set for a given outer type $d$ is
+\[
+ A_l(d)=\bigcup_{e\in l}V(d,e).
+\]
+The certificate checks that
+\[
+ \bigcup_{m\text{ allowed at parity }p}
+       \bigcap_{d\in m} A_l(d)
+\]
+is all 128 lanes for every allowed inner mask $l$. This ordering of union and intersection is essential: it chooses a single outer mask valid for every selected outer request, not a separate mask per request. For a particular signing and lane, the equality picks $m$, and for every selected $d$ it supplies a decoded inner rim of a type selected by $l$. The inner extension exists by the disk invariant, and the cross edges all hold by decoding soundness.
+
+The tables are finite certificate data in \texttt{SignedPaleyDisksTables}. The decoder proves soundness and tests the equalities by kernel reduction; all seven shapes are combined by \texttt{all\_shapes} and transported to all original simple step words. Negative-control theorems verify rejection of a changed switch, a forbidden equality of bases and a removed representative. This finite part is the annulus step in the height induction; it imposes no bound on the number of times the operation is used.
+\section{Gluing and scope}
+The induction establishes the invariant for every finite height. At final gluing, both normalized rims have the same parity. The action of any dihedral order on normalized diagonal states is computed by reindexing the opposite pairs and correcting their switches. The finite mask-overlap check in \texttt{SignedPaleyDisksGlue} ensures that the first promised mask and the reordered second promised mask admit one common type. Undoing the rim normalization yields the same four doubled labels on the two sides. Their extensions therefore paste to the union, giving one image and one switch at every vertex, which proves the theorem.
+
+Bensmail, Nandi, Roy and Sen \cite{bnrs}, Conjecture 4.2, ask for this target for signed planar graphs. Here only the stated recursively glued family is covered, albeit with arbitrary finite heights. In particular the theorem neither settles the general conjecture nor proves optimality of the ten-vertex target for this family. For context, Ochem, Pinlou and Sen \cite{ops} discuss finite tests for planar triangulations and Pujol \cite{pujol} gives a 16-vertex universal signed target for all planar signed graphs. A four-vertex boundary is not necessarily a clique, so the invariant explicitly handles its reindexing and gluing rather than using a clique-sum implication.
+
+The complete formal proof is supplied in Lean 4 with Mathlib, with theorem \texttt{solution} in \texttt{SignedPaleyDisks}. The abstract construction in \texttt{SignedPaleyDisks} in \texttt{AutoMath.Statements} gives exact finite-set intersection and edge-union conditions. The checked theorem uses only the standard axioms of Lean; finite certificate verification uses kernel reduction. AI tools assisted discovery, formalization, verification and writing. The text describes the certificate and induction, with the full finite data, checked implications and formal proof in the accompanying files. This is a preprint.
+\begin{thebibliography}{9}
+\bibitem{bnrs} J. Bensmail, S. Nandi, M. Roy, and S. Sen, Classification of edge-critical underlying absolute planar cliques for signed graphs, \emph{Australas. J. Combin.} 77 (2020), 117--135, Fig. 3 and Conjecture 4.2. \url{https://ajc.maths.uq.edu.au/pdf/77/ajc_v77_p117.pdf}.
+\bibitem{ops} P. Ochem, A. Pinlou and S. Sen, Homomorphisms of 2-edge-colored triangle-free planar graphs, \emph{J. Graph Theory} 85 (2017), 258--277. \url{https://doi.org/10.1002/jgt.22059}.
+\bibitem{pujol} C. Pujol, Universal targets for two-edge-coloured and signed planar graphs, arXiv:2612.41257 (2026), Corollary 3. \url{https://arxiv.org/abs/2612.41257}.
+\end{thebibliography}
+\end{document}

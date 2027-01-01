@@ -1,0 +1,4 @@
+import AutoMath.ZarankiewiczK44TripleExchange
+
+#check AutoMath.ZarankiewiczK44Eight.simple_exact_76_77
+#print axioms AutoMath.ZarankiewiczK44Eight.simple_exact_76_77
