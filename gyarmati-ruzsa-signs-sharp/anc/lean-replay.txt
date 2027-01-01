@@ -1,0 +1,6 @@
+Checking AutoMath/Statements/GyarmatiRuzsaSigns.lean
+Checking AutoMath/GyarmatiRuzsaSignsReduction.lean
+Checking AutoMath/GyarmatiRuzsaSignsUpper.lean
+Checking AutoMath/GyarmatiRuzsaSigns.lean
+AutoMath.GyarmatiRuzsaSigns.solution : AutoMath.Statements.GyarmatiRuzsaSigns
+'AutoMath.GyarmatiRuzsaSigns.solution' depends on axioms: [propext, Classical.choice, Quot.sound]

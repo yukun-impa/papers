@@ -1,0 +1,359 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb{N}_{>0}}
+\newcommand{\F}{\mathbb{F}_2}
+\setlength{\emergencystretch}{1em}
+\begin{document}
+\title[The sharp cutoff for multiplicative signs]{The sharp cutoff for monochromatic progressions of three squares under completely multiplicative signs}
+\author{Yukun Zhao}
+\date{January 2027}
+\begin{abstract}
+Let $s\colon\N\to\{+1,-1\}$ be completely multiplicative. We show
+that there always exist $1\le x<z<y\le2369$ with
+$x^2+y^2=2z^2$ and $s(x)=s(z)=s(y)$, and that the largest-root
+cutoff $2369$ is optimal. The upper certificate consists of 56
+explicit progressions involving 35 prime-sign variables, while the
+lower certificate is a specification of negative signs on 83 primes.
+Both endpoints have been formalized in Lean 4; a separate short
+integer-arithmetic verifier is included. The unrestricted
+finite-colouring problem is not resolved here.
+\end{abstract}
+\maketitle
+
+\section{Introduction and statement}
+
+Gyarmati and Ruzsa \cite[p. 110]{GR} conjectured that every finite
+partition of the positive integers admits a nonconstant solution to
+$x^2+y^2=2z^2$ in a single cell. Our focus is on a particular
+class of two-colourings, namely level sets of completely multiplicative
+sign functions. The signs are evaluated on the \emph{roots} of the
+squares. Evaluating them on the squares themselves would be trivial:
+$s(n^2)=1$ for all $n\in\N$.
+
+By a completely multiplicative sign function we mean a map
+$s\colon\N\to\{+1,-1\}$ with $s(1)=1$ and
+$s(ab)=s(a)s(b)$ for all $a,b\in\N$, with no coprimality condition.
+For such an $s$, call $(x,z,y)$ a hit through $N$ if
+\[
+1\le x<z<y\le N,\qquad x^2+y^2=2z^2,\qquad s(x)=s(z)=s(y).
+\]
+Let $H$ be the least positive integer $N$ such that every completely
+multiplicative sign function has a hit through $N$, if there is such an
+integer.
+
+\begin{theorem}\label{thm:main}
+The integer $H$ exists and equals $2369$.
+\end{theorem}
+
+This specifies the least uniform bound for either common sign. It
+does not require the common sign to be positive or restrict the
+integer solutions to primitive triples.
+
+A closely related finite problem for the ordinary Pythagorean
+equation $a^2+b^2=c^2$ was studied by Eliahou, Fromentin, Marion-Poty
+and Robilliard \cite[Proposition 4.1]{EFMR}; for standard two-valued
+morphisms their sharp bound is $533$. We use the same general idea of
+reducing multiplicative colourings to prime variables, but apply it
+to the three-square progression equation. The change of variables
+relating the two Diophantine equations does not in general preserve
+their monochromatic conditions, since addition is not governed by
+complete multiplicativity.
+
+Frantzikinakis, Klurman and Moreira \cite[Problem 1]{FKM} ask about
+simultaneous value $1$ for finite-valued completely multiplicative
+functions on solutions of generalized Pythagorean equations, explicitly
+including $(a,b,c)=(1,1,2)$. Frantzikinakis and Mountakis
+\cite[Corollary 1.2]{FM} establish such coincidences for the
+pretentious class of functions, for Rado triples of coefficients.
+These results concern existence rather than the sharp cutoff in
+Theorem~\ref{thm:main}. Recent work of Hisatsuga, Miyazaki, Pohoata
+and Yang \cite[Section 1.2]{HMPY} gives finite partitions of subsets
+of density arbitrarily near one into progression-free classes,
+while leaving the full partition question open. For arbitrary
+binary colourings, Canli's public computational benchmark
+\cite{Canli} reports avoidance through $22948$; that colouring
+does not obey complete multiplicativity. For example, the reference colour string begins with $0001$,
+whereas a multiplicative sign law normalized at $1$ requires
+the bit at $4$ to be zero. No conclusion about
+the unrestricted cutoff follows from the present theorem. We make
+no priority claim based on these comparisons.
+
+\section{Encoding sign laws as binary variables}
+
+For every prime $p$, write $s(p)=(-1)^{b_p}$ where $b_p\in\F$.
+Let $P(n)$ be the set of prime divisors of $n$ whose exponent in
+$n$ is odd. By unique factorization the bit of the sign at $n$ is
+\[
+B(n)=\sum_{p\in P(n)} b_p\quad\text{in }\F. \tag{1}\label{eq:bits}
+\]
+In particular $P(1)=\varnothing$ and $B(1)=0$. Conversely,
+any assignment of the $b_p$ on the primes defines a sign function on
+all positive integers by (1), since exponents add on products.
+Assignments on any finite set of primes can be extended to the
+others arbitrarily.
+
+For a given triple $(x,z,y)$, avoidance is equivalent to
+\[
+\big(B(x)+B(z),\ B(z)+B(y)\big)\ne(0,0).
+\]
+This is a finite constraint on the union $P(x)\cup P(z)\cup P(y)$,
+not on any other prime. Thus a finite family of progression triples
+is forcing precisely when their avoidance constraints on its prime
+variables have no simultaneous solution.
+
+\section{Upper bound}
+
+Table~\ref{tab:core} lists the forcing certificate. These are the
+56 triples of the formal upper-bound proof, written in the order
+$(x,z,y)$. Each satisfies $1\le x<z<y\le2369$ and the square
+identity; these equalities can be checked directly.
+
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrr}
+(1,5,7) & (7,13,17) & (7,17,23) & (17,25,31) \\
+(1,29,41) & (23,37,47) & (31,41,49) & (49,61,71) \\
+(47,65,79) & (71,85,97) & (7,73,103) & (41,85,113) \\
+(41,89,119) & (79,101,119) & (7,97,137) & (73,125,161) \\
+(119,145,167) & (17,137,193) & (47,157,217) & (119,185,233) \\
+(1,169,239) & (73,193,263) & (241,265,287) & (23,205,289) \\
+(287,313,337) & (71,281,391) & (337,365,391) & (281,365,433) \\
+(193,377,497) & (263,433,553) & (343,493,607) & (313,493,623) \\
+(41,481,679) & (41,505,713) & (217,565,769) & (7,565,799) \\
+(607,793,943) & (713,845,959) & (161,689,961) & (119,769,1081) \\
+(833,965,1081) & (697,937,1127) & (497,965,1271) & (943,1165,1351) \\
+(1351,1405,1457) & (103,1157,1633) & (329,1189,1649) & (1343,1517,1673) \\
+(1513,1685,1841) & (241,1369,1921) & (529,1469,2009) & (679,1525,2047) \\
+(937,1685,2191) & (137,1565,2209) & (1169,1781,2231) & (1649,2041,2369) \\
+\end{tabular}
+\caption{The 56 triples in the forcing certificate.}
+\label{tab:core}
+\end{table}
+
+There are 106 distinct roots among these triples; their sets $P(n)$
+have union of size 35. Introduce one Boolean variable for each of
+the 35 primes, with $1$ denoting a negative sign. For each triple,
+enumerate every assignment $a$ on the primes in its local union $U$.
+If (1) gives three equal bits, add the clause
+\[
+\bigvee_{p\in U}\ell_{p,a(p)},\qquad
+\ell_{p,0}=b_p,\quad \ell_{p,1}=\neg b_p. \tag{2}\label{eq:clause}
+\]
+This clause excludes exactly the assignment $a$ on $U$. The
+conjunction of (2) from every triple is therefore satisfied if and
+only if all 56 triples are avoided. The construction gives 348
+distinct clauses. The exact clause formation is reproduced in the
+supplementary verifier, from the numerical data in
+Table~\ref{tab:core} alone.
+
+\begin{lemma}\label{lem:unsat}
+The conjunction of these 348 clauses is unsatisfiable.
+\end{lemma}
+\begin{proof}
+Use the following finite recurrence. Represent a clause as an
+ordered tuple of signed prime labels, where $p$ denotes $b_p$ and
+$-p$ denotes $\neg b_p$. Given the list $F$ of residual clauses,
+return satisfiable if the list is empty and unsatisfiable if it
+contains an empty clause. Otherwise choose the shortest residual
+clause, breaking ties lexicographically by its tuple of signed
+integer labels, and let $l$ be its first literal.
+Write $F_l$ for the list obtained by removing clauses containing
+$l$ and deleting $-l$ from the remaining clauses. If the chosen
+clause has a single literal, recurse only on $F_l$; otherwise
+recurse on both $F_l$ and $F_{-l}$, returning their logical
+disjunction.
+
+Restriction preserves the solutions with the assigned literal true.
+A unit clause forces its literal true, and an ordinary binary split
+exhausts the two possible truth values. Every recursive step
+eliminates at least one variable from the residual problem, so the
+recurrence terminates and decides satisfiability exactly.
+
+Starting with the clauses (2), with prime labels in increasing order
+within each input clause, this computation visits 755 nodes.
+These consist of 612 unit-propagation nodes, 71 splitting nodes and
+72 contradiction leaves. It returns unsatisfiable. The complete
+recurrence is shown below. The accompanying \texttt{verify.py} also
+constructs the clauses directly from the table.
+\begin{verbatim}
+def satisfiable(F):
+    if not F:
+        return True
+    if () in F:
+        return False
+    C = min(F, key=lambda c: (len(c), c))
+    l = C[0]
+    def restrict(l):
+        return [tuple(a for a in c if a != -l)
+                for c in F if l not in c]
+    if len(C) == 1:
+        return satisfiable(restrict(l))
+    return (satisfiable(restrict(l))
+            or satisfiable(restrict(-l)))
+\end{verbatim}
+No floating-point arithmetic or external SAT solver is involved.
+The Lean proof verifies the same conclusion by a different route:
+it checks the 56 square identities and composite-root expansions,
+uses 126 of the forbidden local assignments and checks an explicit
+inference tree with 166 unit propagations, 20 binary splits and
+21 contradiction leaves. This supplies a kernel-checked
+certificate in addition to the short finite computation above.
+\end{proof}
+
+Avoidance through 2369 by a completely multiplicative sign function
+would give a satisfying assignment on the 35 prime variables.
+Lemma~\ref{lem:unsat} rules this out. Hence $H$ exists and $H\le2369$.
+
+\section{Lower bound}
+
+Define a particular sign function using (1): set $b_p=1$ exactly
+for the following 83 primes; set all other prime bits to zero,
+including those of primes greater than 2368.
+\[
+\begin{gathered}
+7, 13, 31, 37, 41, 53, 61, 71, 79, 113,\\
+127, 149, 157, 193, 197, 199, 223, 239, 269, 277,\\
+281, 293, 313, 317, 337, 353, 359, 373, 389, 397,\\
+401, 421, 433, 479, 569, 593, 601, 613, 617, 631,\\
+641, 653, 661, 673, 701, 719, 751, 797, 821, 863,\\
+881, 929, 977, 991, 997, 1009, 1031, 1069, 1097, 1103,\\
+1117, 1153, 1201, 1217, 1223, 1229, 1249, 1277, 1279, 1381,\\
+1471, 1481, 1543, 1559, 1609, 1657, 1709, 1721, 1913, 2017,\\
+2087, 2239, 2273
+\end{gathered}
+\]
+Call this function $s_0$. The definition is global on $\N$,
+rather than a finite colouring that might fail to extend.
+
+One way to verify its avoidance through 2368 is direct enumeration.
+In any solution the two outer roots $x,y$ have the same parity,
+because their squares sum to an even integer. For each
+$2\le y\le2368$ and each positive $x=y-2,y-4,\ldots$, compute
+$q=(x^2+y^2)/2$ as an integer and let $z=\lfloor\sqrt q\rfloor$.
+The pair yields a solution exactly when $z^2=q$; in that case
+$x<z<y$ follows from $x^2<q<y^2$. Every possible nonconstant
+positive progression through 2368 is thus enumerated once.
+
+There are 1778 such triples. For every one of them, evaluating (1)
+using the displayed prime set gives
+$\big(B(x)+B(z),B(z)+B(y)\big)\ne(0,0)$.
+The included verifier computes these evaluations by exact trial
+division and integer square roots. It also checks that the table
+has 876 negative signs in $[1,2368]$, with 18,770 ordered products
+$a b\le2368$ obeying the sign law as a consistency check. These
+finite computations exclude hits for $s_0$ through 2368.
+Thus $H>2368$.
+
+For completeness, the formal lower-bound check in Lean uses a
+smaller parametrized enumeration. For any solution as above set
+$A=(y+x)/2$ and $B=(y-x)/2$. Then $A,B>0$ and
+$A^2+B^2=z^2$. The standard parametrization of Pythagorean triples
+gives integers $d>0$ and $m>n>0$ with, up to interchanging the
+legs, $A=d(m^2-n^2)$ and $B=d(2mn)$, so
+\[
+(x,z,y)=d\bigl(|m^2-n^2-2mn|,\ m^2+n^2,\ m^2-n^2+2mn\bigr).
+\]
+Multiplicativity and cancellation of the common sign $s(d)$ show
+that a hit can be divided by $d$ and remains a hit.
+If $y\le2368$, then $m^2<m^2+n^2<y\le2368$ and $m\le48$.
+It suffices to check the 696 pairs $(m,n)$ with
+$2\le m\le48$, $1\le n<m$ and $m^2-n^2+2mn\le2368$.
+No coprimality or parity restriction on the parameters is needed.
+The verifier independently checks that their positive multiples
+recover exactly the 1778 triples listed by direct enumeration.
+
+The formal proof represents the lower witness by a packed finite
+table of bits. It checks the product identities and the 696
+parameter pairs in the kernel, and then proves that extending the
+prime bits globally agrees with this table throughout $[1,2368]$.
+This is another exact check of the same avoidance statement.
+
+Together the upper and lower bounds prove Theorem~\ref{thm:main}.
+At the next largest root, the same lower witness has the two hits
+\[
+(1271,1901,2369)\quad\text{and}\quad (1649,2041,2369).
+\]
+This provides an additional consistency check at the endpoint.
+
+\section{Scope and reproducibility}
+
+As a qualitative consequence of the upper bound, the case
+$(a,b,c)=(1,1,2)$ of \cite[Problem 1]{FKM} holds for sign-valued
+functions: if the common sign of a hit is $-1$, multiplying all
+three roots by $x$ changes it to $+1$ by complete multiplicativity.
+The dilated hit has largest root $xy$, which can exceed 2369.
+Consequently our sharp bound for either common sign is not a claim
+that $2369$ is sufficient or optimal for all-positive hits.
+We do not address more than two signs, nonmultiplicative
+colourings, or minimality of the 56-triple forcing certificate.
+
+The source accompanying this preprint includes the four Lean
+modules for the statement, upper proof, parametrization, and lower
+witness. The theorem declaration is
+\begin{quote}\small\ttfamily
+AutoMath.GyarmatiRuzsaSigns.solution
+\end{quote}
+and has type
+\begin{quote}\small\ttfamily
+AutoMath.Statements.GyarmatiRuzsaSigns.
+\end{quote}
+The type represents sign functions on natural numbers with values
+in \texttt{Bool} (false for $+1$, true for $-1$); the value at
+zero is irrelevant. Both conjuncts of Theorem~\ref{thm:main} are proved. The checked axiom dependencies
+are \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}. In particular the proof does not rely on
+untrusted numerical SAT output or an extra computational axiom.
+
+The supplementary \texttt{verify.py} gives a separate
+standard-library-only exact proof replay. The values in its
+certificate tables are obtained from the checked Lean sources.
+The lower replay uses both the parameter reduction and the direct
+parity scan; the upper replay reconstructs all clauses and solves
+them by the terminating recurrence above.
+
+\subsection*{Methods and AI assistance}
+The results were found with AI tools and machine-checked in Lean 4
+and Mathlib. AI systems also assisted with independent checks and
+with the writing. This is a preprint and has not been peer reviewed.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{GR}
+K.~Gyarmati and I.~Z.~Ruzsa,
+\emph{A set of squares without arithmetic progressions},
+Acta Arithmetica \textbf{155} (2012), 109--116.
+\url{https://doi.org/10.4064/aa155-1-11}.
+\bibitem{EFMR}
+S.~Eliahou, J.~Fromentin, V.~Marion-Poty and D.~Robilliard,
+\emph{Are monochromatic Pythagorean triples unavoidable under
+morphic colorings?}, arXiv:1605.00859v2 (2017).
+\url{https://arxiv.org/abs/1605.00859v2}.
+\bibitem{FKM}
+N.~Frantzikinakis, O.~Klurman and J.~Moreira,
+\emph{Partition regularity of Pythagorean pairs},
+Forum of Mathematics, Pi \textbf{13} (2025), e5.
+\url{https://arxiv.org/abs/2309.10636v5}.
+\bibitem{FM}
+N.~Frantzikinakis and A.~Mountakis,
+\emph{Recurrence for pretentious systems along generalized
+Pythagorean triples}, arXiv:2508.09778v3 (2026).
+\url{https://doi.org/10.1017/etds.2026.10391}.
+\bibitem{HMPY}
+A.~Hisatsuga, R.~Miyazaki, C.~Pohoata and C.~Yang,
+\emph{Distinct sums and arithmetic means of powers},
+arXiv:2612.29376v1 (2026).
+\url{https://arxiv.org/abs/2612.29376v1}.
+\bibitem{Canli}
+A.~Canli, \emph{Quantavane benchmark: squares-ap}, computational
+problem and reference colouring (2026), revision
+\texttt{deeaac3ceccf16be2c06e9d9c45314af6e48d270}.
+Problem identifier: \texttt{squares-ap}.
+\url{https://github.com/arhancanli/quantavane-benchmark}.
+\end{thebibliography}
+\end{document}

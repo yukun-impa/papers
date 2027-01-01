@@ -1,0 +1,4 @@
+AutoMath/Statements/GyarmatiRuzsaSigns.lean
+AutoMath/GyarmatiRuzsaSignsReduction.lean
+AutoMath/GyarmatiRuzsaSignsUpper.lean
+AutoMath/GyarmatiRuzsaSigns.lean
